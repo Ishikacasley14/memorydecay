@@ -1,0 +1,323 @@
+{
+  "id": "python",
+  "name": "Python",
+  "description": "The language features behind clean, correct Python code.",
+  "topics": [
+    {
+      "name": "Functions",
+      "concepts": [
+        {
+          "id": "closures",
+          "name": "Closures",
+          "difficulty": "medium",
+          "explanation": "A closure is a function that remembers variables from the scope where it was created. It keeps a link to the variable itself, not a copy of the value, so a later change is visible inside the function.",
+          "prerequisites": [
+            "scope"
+          ],
+          "sources": [
+            {
+              "title": "Closure (computer programming)",
+              "url": "https://en.wikipedia.org/wiki/Closure_(computer_programming)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "closures-1",
+              "question": "What does a closure keep from the scope where it was created?",
+              "options": [
+                "A copy of the value",
+                "The variable's name only",
+                "A link to the variable",
+                "Nothing after the outer function returns"
+              ],
+              "answer": 2,
+              "explanation": "The function looks the variable up when it runs, so it sees later changes."
+            },
+            {
+              "id": "closures-2",
+              "question": "What does this code print?",
+              "options": [
+                "[0, 1, 2] [0, 1, 2]",
+                "[2, 2, 2] [2, 2, 2]",
+                "[2, 2, 2] [0, 1, 2]",
+                "[0, 1, 2] [2, 2, 2]"
+              ],
+              "answer": 2,
+              "explanation": "The first functions all share one variable i, which ends at 2. In the second list, i=i saves each value as a default when the function is created.",
+              "code": "late = [lambda: i for i in range(3)]\nearly = [lambda i=i: i for i in range(3)]\nprint([f() for f in late], [f() for f in early])",
+              "level": "hard",
+              "kind": "output"
+            }
+          ]
+        },
+        {
+          "id": "scope",
+          "name": "Variable scope",
+          "difficulty": "easy",
+          "explanation": "Scope decides where a name can be seen. Python looks in the local function first, then enclosing functions, then the module, then the built-in names.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Scope (computer science)",
+              "url": "https://en.wikipedia.org/wiki/Scope_(computer_science)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "py-decorators",
+          "name": "Function decorators",
+          "difficulty": "medium",
+          "explanation": "A decorator takes a function and returns a replacement for it, usually a wrapper that adds behaviour such as timing or caching. With several decorators, the one closest to the function is applied first.",
+          "prerequisites": [
+            "closures"
+          ],
+          "sources": [
+            {
+              "title": "Python syntax and semantics",
+              "url": "https://en.wikipedia.org/wiki/Python_syntax_and_semantics",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Iteration",
+      "concepts": [
+        {
+          "id": "py-generators",
+          "name": "Lazy generators",
+          "difficulty": "medium",
+          "explanation": "A generator produces values one at a time and pauses between them. This saves memory on large inputs, but each generator can be consumed only once.",
+          "prerequisites": [
+            "iterators"
+          ],
+          "sources": [
+            {
+              "title": "Generator (computer programming)",
+              "url": "https://en.wikipedia.org/wiki/Generator_(computer_programming)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "py-generators-1",
+              "question": "Why can a generator handle a very large file with little memory?",
+              "options": [
+                "It produces one item at a time",
+                "It compresses the file",
+                "It loads the file in parallel",
+                "It keeps the file sorted"
+              ],
+              "answer": 0,
+              "explanation": "Only the current item needs to be in memory."
+            },
+            {
+              "id": "py-generators-2",
+              "question": "What does this code print?",
+              "options": [
+                "True [0, 1, 4, 9, 16, 25]",
+                "True []",
+                "False []",
+                "True [16, 25]"
+              ],
+              "answer": 3,
+              "explanation": "The membership test consumes values up to and including 9. The list then receives only what is left.",
+              "code": "squares = (n * n for n in range(6))\nprint(9 in squares, list(squares))",
+              "level": "hard",
+              "kind": "output"
+            }
+          ]
+        },
+        {
+          "id": "iterators",
+          "name": "Iterators",
+          "difficulty": "easy",
+          "explanation": "An iterator hands out items one by one and remembers its position. A Python for loop asks for an iterator and calls next() until the items run out.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Iterator",
+              "url": "https://en.wikipedia.org/wiki/Iterator",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Objects",
+      "concepts": [
+        {
+          "id": "inheritance-mro",
+          "name": "Inheritance and method resolution",
+          "difficulty": "hard",
+          "explanation": "When a class has several parents, Python builds one ordered list of classes to search, called the method resolution order. super() moves to the next class in that list, which is not always the direct parent.",
+          "prerequisites": [
+            "classes"
+          ],
+          "sources": [
+            {
+              "title": "C3 linearization",
+              "url": "https://en.wikipedia.org/wiki/C3_linearization",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "inheritance-mro-1",
+              "question": "What does super() call?",
+              "options": [
+                "Always the direct parent",
+                "The next class in the method resolution order",
+                "Always the base object class",
+                "Every parent at once"
+              ],
+              "answer": 1,
+              "explanation": "With multiple inheritance, the next class can be a sibling rather than a parent."
+            },
+            {
+              "id": "inheritance-mro-2",
+              "question": "What does this code print?",
+              "options": [
+                "D B C A",
+                "D B A",
+                "D B A C A",
+                "D C B A"
+              ],
+              "answer": 0,
+              "explanation": "The order for D is D, B, C, A. Inside B, super() therefore moves to C, and A runs only once.",
+              "code": "class A:\n    def go(self): return 'A'\nclass B(A):\n    def go(self): return 'B ' + super().go()\nclass C(A):\n    def go(self): return 'C ' + super().go()\nclass D(B, C):\n    def go(self): return 'D ' + super().go()\nprint(D().go())",
+              "level": "hard",
+              "kind": "output"
+            }
+          ]
+        },
+        {
+          "id": "classes",
+          "name": "Classes and objects",
+          "difficulty": "easy",
+          "explanation": "A class describes the data and behaviour that its objects share. Attributes set on self belong to one object, while attributes set on the class are shared by all of them.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Class (computer programming)",
+              "url": "https://en.wikipedia.org/wiki/Class_(computer_programming)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "classes-1",
+              "question": "Where should data that belongs to one object be stored?",
+              "options": [
+                "On self, usually in __init__",
+                "On the class body",
+                "In a global variable",
+                "In the method's default argument"
+              ],
+              "answer": 0,
+              "explanation": "Attributes on self are separate for each object."
+            },
+            {
+              "id": "classes-2",
+              "question": "What does this code print?",
+              "options": [
+                "['x'] ['y'] 1 0",
+                "['x', 'y'] ['x', 'y'] 1 1",
+                "['x', 'y'] ['x', 'y'] 1 0",
+                "['x'] ['y'] 1 1"
+              ],
+              "answer": 2,
+              "explanation": "append changes the one list shared by the class. The += on a number creates a new attribute on a only, so b still sees the class value.",
+              "code": "class Bag:\n    items = []\n    count = 0\n    def add(self, item):\n        self.items.append(item)\n\na, b = Bag(), Bag()\na.add('x')\nb.add('y')\na.count += 1\nprint(a.items, b.items, a.count, b.count)",
+              "level": "hard",
+              "kind": "output"
+            }
+          ]
+        },
+        {
+          "id": "duck-typing",
+          "name": "Duck typing",
+          "difficulty": "easy",
+          "explanation": "Code that uses duck typing cares about what an object can do, not what type it is. If it has the needed methods, it works.",
+          "prerequisites": [
+            "classes"
+          ],
+          "sources": [
+            {
+              "title": "Duck typing",
+              "url": "https://en.wikipedia.org/wiki/Duck_typing",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Reliability",
+      "concepts": [
+        {
+          "id": "exceptions",
+          "name": "Exception handling",
+          "difficulty": "easy",
+          "explanation": "An exception interrupts normal flow and travels up the call stack until something handles it. Catch only the errors you can deal with, so real bugs stay visible.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Exception handling",
+              "url": "https://en.wikipedia.org/wiki/Exception_handling",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "context-managers",
+          "name": "Context managers",
+          "difficulty": "medium",
+          "explanation": "A context manager pairs set-up with clean-up. The with statement guarantees that the clean-up runs, even if the block raises an exception.",
+          "prerequisites": [
+            "exceptions"
+          ],
+          "sources": [
+            {
+              "title": "Resource acquisition is initialization",
+              "url": "https://en.wikipedia.org/wiki/Resource_acquisition_is_initialization",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Concurrency",
+      "concepts": [
+        {
+          "id": "gil",
+          "name": "Global interpreter lock",
+          "difficulty": "hard",
+          "explanation": "In standard CPython builds, a global lock lets only one thread run Python bytecode at a time. Threads still help while waiting for files or networks, but CPU-heavy work usually needs processes or native code.",
+          "prerequisites": [
+            "threads"
+          ],
+          "sources": [
+            {
+              "title": "Global interpreter lock",
+              "url": "https://en.wikipedia.org/wiki/Global_interpreter_lock",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    }
+  ]
+}

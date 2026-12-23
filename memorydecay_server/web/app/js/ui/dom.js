@@ -53,3 +53,8 @@ export function segmented(label, options, current, onPick) {
       type: 'button', 'aria-pressed': String(value === current), 'data-focus': `${label}-${value}`, onclick: () => onPick(value),
     }, text)));
 }
+
+/** Code keeps its line breaks and scrolls inside its own box on small screens. */
+export const codeBlock = (code) => h('pre', { class: 'code', tabindex: '0', role: 'region', 'aria-label': 'Code' }, h('code', null, code));
+/** Opens in a new tab and doesn't tell the other site where the click came from. */
+export const outLink = (url, ...text) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, text, h('span', { class: 'sr-only' }, ' (opens in a new tab)'));

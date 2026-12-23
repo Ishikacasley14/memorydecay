@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev-server.js",
+    "catalog": "node scripts/catalog.js",
     "test": "node --test tests/unit/*.test.js",
     "test:e2e": "node tests/e2e/run.js"
   },

@@ -1,0 +1,304 @@
+{
+  "id": "databases",
+  "name": "Databases and SQL",
+  "description": "Storing, querying and protecting structured data.",
+  "topics": [
+    {
+      "name": "Foundations",
+      "concepts": [
+        {
+          "id": "relational-model",
+          "name": "Relational model",
+          "difficulty": "easy",
+          "explanation": "The relational model stores data as tables of rows and columns. Keys connect tables, and queries describe the wanted result rather than the steps to get it.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Relational model",
+              "url": "https://en.wikipedia.org/wiki/Relational_model",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "primary-key",
+          "name": "Primary keys",
+          "difficulty": "easy",
+          "explanation": "A primary key identifies each row uniquely and is never null. Other tables refer to it with foreign keys.",
+          "prerequisites": [
+            "relational-model"
+          ],
+          "sources": [
+            {
+              "title": "Primary key",
+              "url": "https://en.wikipedia.org/wiki/Primary_key",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Querying",
+      "concepts": [
+        {
+          "id": "sql-join",
+          "name": "SQL joins",
+          "difficulty": "medium",
+          "explanation": "A join combines rows from two tables using a condition. A left join also keeps unmatched rows from the first table and fills the missing columns with NULL.",
+          "prerequisites": [
+            "primary-key"
+          ],
+          "sources": [
+            {
+              "title": "Join (SQL)",
+              "url": "https://en.wikipedia.org/wiki/Join_(SQL)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "sql-null",
+          "name": "NULL and three-valued logic",
+          "difficulty": "hard",
+          "explanation": "NULL means that a value is unknown. Comparing anything with NULL gives unknown rather than true or false, and WHERE keeps only rows that are true.",
+          "prerequisites": [
+            "relational-model"
+          ],
+          "sources": [
+            {
+              "title": "Null (SQL)",
+              "url": "https://en.wikipedia.org/wiki/Null_(SQL)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "sql-null-1",
+              "question": "Which condition finds rows where email is missing?",
+              "options": [
+                "email = NULL",
+                "email == ''",
+                "NOT email = NULL",
+                "email IS NULL"
+              ],
+              "answer": 3,
+              "explanation": "Comparing with NULL using = gives unknown, so those rows are never returned."
+            },
+            {
+              "id": "sql-null-2",
+              "question": "What does this code print?",
+              "options": [
+                "[(1,), (3,)] [(1,), (3,)]",
+                "[(1,), (3,)] []",
+                "[] [(1,), (3,)]",
+                "[] []"
+              ],
+              "answer": 2,
+              "explanation": "The NULL in the list makes NOT IN unknown for 1 and 3, so no row passes. NOT EXISTS only asks whether a matching row was found.",
+              "code": "import sqlite3\ndb = sqlite3.connect(':memory:')\ndb.executescript('''\nCREATE TABLE users(id INTEGER);\nINSERT INTO users VALUES (1), (2), (3);\nCREATE TABLE banned(user_id INTEGER);\nINSERT INTO banned VALUES (2), (NULL);\n''')\na = db.execute('''SELECT id FROM users\n  WHERE id NOT IN (SELECT user_id FROM banned)''').fetchall()\nb = db.execute('''SELECT id FROM users u WHERE NOT EXISTS\n  (SELECT 1 FROM banned WHERE user_id = u.id)''').fetchall()\nprint(a, b)",
+              "level": "hard",
+              "kind": "output"
+            }
+          ]
+        },
+        {
+          "id": "window-functions",
+          "name": "SQL window functions",
+          "difficulty": "hard",
+          "explanation": "A window function calculates across related rows without merging them into one. That makes running totals, rankings and comparisons with the previous row possible.",
+          "prerequisites": [
+            "sql-join"
+          ],
+          "sources": [
+            {
+              "title": "Window function (SQL)",
+              "url": "https://en.wikipedia.org/wiki/Window_function_(SQL)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "window-functions-1",
+              "question": "How does a window function differ from GROUP BY?",
+              "options": [
+                "It keeps every row",
+                "It removes duplicate rows",
+                "It works on one column only",
+                "It changes the stored table"
+              ],
+              "answer": 0,
+              "explanation": "GROUP BY returns one row per group, while a window function adds a result beside each row."
+            },
+            {
+              "id": "window-functions-2",
+              "question": "Two rows share the same day. What does this code print?",
+              "options": [
+                "[10, 60, 60] [10, 30, 60]",
+                "[10, 30, 60] [10, 30, 60]",
+                "[10, 60, 60] [10, 60, 60]",
+                "[60, 60, 60] [10, 30, 60]"
+              ],
+              "answer": 0,
+              "explanation": "With ORDER BY alone, the default frame includes every row that ties with the current one. ROWS counts physical rows, and ordering by id as well makes the result predictable.",
+              "code": "import sqlite3\ndb = sqlite3.connect(':memory:')\ndb.executescript('''\nCREATE TABLE sales(id INTEGER, day INTEGER, amount INTEGER);\nINSERT INTO sales VALUES (1, 1, 10), (2, 2, 20), (3, 2, 30);\n''')\nrows = db.execute('''SELECT\n  SUM(amount) OVER (ORDER BY day),\n  SUM(amount) OVER (ORDER BY day, id\n    ROWS UNBOUNDED PRECEDING)\nFROM sales ORDER BY id''').fetchall()\nprint([r[0] for r in rows], [r[1] for r in rows])",
+              "level": "hard",
+              "kind": "output"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Performance",
+      "concepts": [
+        {
+          "id": "database-index",
+          "name": "Database indexes",
+          "difficulty": "medium",
+          "explanation": "An index is an extra structure that finds matching rows without reading the whole table. It speeds up reads but costs storage and slows writes.",
+          "prerequisites": [
+            "primary-key"
+          ],
+          "sources": [
+            {
+              "title": "Database index",
+              "url": "https://en.wikipedia.org/wiki/Database_index",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "b-tree",
+          "name": "B-trees",
+          "difficulty": "hard",
+          "explanation": "A B-tree keeps keys sorted in wide nodes, so even large tables need only a few reads per lookup. It supports range queries as well as exact matches.",
+          "prerequisites": [
+            "database-index",
+            "bst"
+          ],
+          "sources": [
+            {
+              "title": "B-tree",
+              "url": "https://en.wikipedia.org/wiki/B-tree",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Design",
+      "concepts": [
+        {
+          "id": "normalization",
+          "name": "Database normalization",
+          "difficulty": "medium",
+          "explanation": "Normalization stores each fact in one place to avoid contradictions. The cost is that queries may need more joins.",
+          "prerequisites": [
+            "primary-key"
+          ],
+          "sources": [
+            {
+              "title": "Database normalization",
+              "url": "https://en.wikipedia.org/wiki/Database_normalization",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Reliability",
+      "concepts": [
+        {
+          "id": "acid",
+          "name": "ACID transactions",
+          "difficulty": "medium",
+          "explanation": "ACID stands for atomicity, consistency, isolation and durability. Together they mean that a transaction either happens completely or not at all, and survives a crash once committed.",
+          "prerequisites": [
+            "relational-model"
+          ],
+          "sources": [
+            {
+              "title": "ACID",
+              "url": "https://en.wikipedia.org/wiki/ACID",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "acid-1",
+              "question": "A transfer takes money from one account, then crashes before adding it to another. Which ACID property undoes the first step?",
+              "options": [
+                "Isolation",
+                "Atomicity",
+                "Durability",
+                "Consistency"
+              ],
+              "answer": 1,
+              "explanation": "Atomicity means that all steps of a transaction happen or none do."
+            },
+            {
+              "id": "acid-2",
+              "question": "What does durability promise?",
+              "options": [
+                "Queries never slow down",
+                "Two users never share a table",
+                "Data are never deleted",
+                "Committed changes survive a crash"
+              ],
+              "answer": 3,
+              "explanation": "Databases usually record changes in a log on disk before confirming them."
+            }
+          ]
+        },
+        {
+          "id": "isolation-levels",
+          "name": "Isolation levels",
+          "difficulty": "hard",
+          "explanation": "Isolation levels control what simultaneous transactions can see of each other. Weaker levels allow more to run at once but permit more kinds of surprising results.",
+          "prerequisites": [
+            "acid"
+          ],
+          "sources": [
+            {
+              "title": "Isolation (database systems)",
+              "url": "https://en.wikipedia.org/wiki/Isolation_(database_systems)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Security",
+      "concepts": [
+        {
+          "id": "sql-injection",
+          "name": "SQL injection",
+          "difficulty": "easy",
+          "explanation": "SQL injection happens when user input is pasted into a query and changes its meaning. Parameterised queries prevent it by keeping code and data separate.",
+          "prerequisites": [
+            "relational-model"
+          ],
+          "sources": [
+            {
+              "title": "SQL injection",
+              "url": "https://en.wikipedia.org/wiki/SQL_injection",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    }
+  ]
+}

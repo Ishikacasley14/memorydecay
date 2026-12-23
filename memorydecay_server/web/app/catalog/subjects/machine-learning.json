@@ -1,0 +1,348 @@
+{
+  "id": "machine-learning",
+  "name": "Machine Learning",
+  "description": "Learning patterns from data and checking that they hold up.",
+  "topics": [
+    {
+      "name": "Supervised learning",
+      "concepts": [
+        {
+          "id": "linear-regression",
+          "name": "Linear regression",
+          "difficulty": "easy",
+          "explanation": "Linear regression predicts a number as a weighted sum of features. Ordinary least squares chooses the weights that minimise the squared errors.",
+          "prerequisites": [
+            "dot-product"
+          ],
+          "sources": [
+            {
+              "title": "Linear regression",
+              "url": "https://en.wikipedia.org/wiki/Linear_regression",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "logistic-regression",
+          "name": "Logistic regression",
+          "difficulty": "medium",
+          "explanation": "Logistic regression passes a weighted sum through a sigmoid to estimate a class probability. Its decision boundary is linear in the features.",
+          "prerequisites": [
+            "linear-regression",
+            "cross-entropy"
+          ],
+          "sources": [
+            {
+              "title": "Logistic regression",
+              "url": "https://en.wikipedia.org/wiki/Logistic_regression",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "logistic-regression-1",
+              "question": "What shape is the decision boundary of plain logistic regression?",
+              "options": [
+                "Always a circle",
+                "Linear in the features",
+                "A step for each data point",
+                "A tree of splits"
+              ],
+              "answer": 1,
+              "explanation": "The probability crosses 0.5 exactly where the weighted sum is zero."
+            },
+            {
+              "id": "logistic-regression-2",
+              "question": "Which gradient of the mean log loss with respect to w is correct?",
+              "options": [
+                "X.T @ (p - y) / len(y)",
+                "X.T @ (y - p) / len(y)",
+                "X.T @ ((p - y) * p * (1 - p)) / len(y)",
+                "X.T @ (p - y)"
+              ],
+              "answer": 0,
+              "explanation": "For log loss, the sigmoid's derivative cancels, leaving prediction minus target. The extra p(1 - p) belongs to squared error.",
+              "code": "import numpy as np\n\ndef gradient(X, y, w):\n    p = 1 / (1 + np.exp(-(X @ w)))\n    return ____",
+              "level": "hard",
+              "kind": "complete"
+            }
+          ]
+        },
+        {
+          "id": "decision-tree",
+          "name": "Decision trees",
+          "difficulty": "easy",
+          "explanation": "A decision tree splits data with a sequence of simple questions. Deep trees fit training data closely and tend to overfit.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Decision tree learning",
+              "url": "https://en.wikipedia.org/wiki/Decision_tree_learning",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Ensembles",
+      "concepts": [
+        {
+          "id": "random-forest",
+          "name": "Random forests",
+          "difficulty": "medium",
+          "explanation": "A random forest averages many trees grown on random samples of rows and features. Because their errors differ, the average varies less than a single tree.",
+          "prerequisites": [
+            "decision-tree"
+          ],
+          "sources": [
+            {
+              "title": "Random forest",
+              "url": "https://en.wikipedia.org/wiki/Random_forest",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "gradient-boosting",
+          "name": "Gradient boosting",
+          "difficulty": "hard",
+          "explanation": "Gradient boosting adds small models one at a time, each fitted to correct the current errors. Too many rounds or too high a learning rate can overfit.",
+          "prerequisites": [
+            "decision-tree",
+            "gradient"
+          ],
+          "sources": [
+            {
+              "title": "Gradient boosting",
+              "url": "https://en.wikipedia.org/wiki/Gradient_boosting",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Evaluation",
+      "concepts": [
+        {
+          "id": "overfitting",
+          "name": "Overfitting",
+          "difficulty": "easy",
+          "explanation": "A model overfits when it learns noise that is particular to its training data. It then scores well in training and noticeably worse on new data.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Overfitting",
+              "url": "https://en.wikipedia.org/wiki/Overfitting",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "regularization",
+          "name": "Regularization",
+          "difficulty": "medium",
+          "explanation": "Regularization discourages overly complex solutions, for example by penalising large weights. An L1 penalty can set weights to exactly zero, while L2 shrinks them smoothly.",
+          "prerequisites": [
+            "overfitting"
+          ],
+          "sources": [
+            {
+              "title": "Regularization (mathematics)",
+              "url": "https://en.wikipedia.org/wiki/Regularization_(mathematics)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "roc-auc",
+          "name": "ROC curves and AUC",
+          "difficulty": "hard",
+          "explanation": "A ROC curve shows the trade-off between true and false positive rates across thresholds. AUC is the chance that a random positive is scored above a random negative, with ties counting half.",
+          "prerequisites": [
+            "conditional-probability"
+          ],
+          "sources": [
+            {
+              "title": "Receiver operating characteristic",
+              "url": "https://en.wikipedia.org/wiki/Receiver_operating_characteristic",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "roc-auc-1",
+              "question": "A classifier has an AUC of 0.5. What does that suggest?",
+              "options": [
+                "It is right half the time at every threshold",
+                "It ranks cases no better than chance",
+                "It finds half of all positives",
+                "It is perfectly calibrated"
+              ],
+              "answer": 1,
+              "explanation": "AUC measures ranking: 0.5 means a positive is as likely to be below a negative as above it."
+            },
+            {
+              "id": "roc-auc-2",
+              "question": "Complete the AUC so that ties between a positive and a negative are handled correctly.",
+              "options": [
+                "(d > 0).mean()",
+                "((d > 0) + 0.5 * (d == 0)).mean()",
+                "(d >= 0).mean()",
+                "d.mean()"
+              ],
+              "answer": 1,
+              "explanation": "AUC is the chance that a positive outranks a negative, and a tie counts as half a win.",
+              "code": "import numpy as np\n\ndef auc(scores, labels):\n    pos = scores[labels == 1]\n    neg = scores[labels == 0]\n    d = pos[:, None] - neg[None, :]\n    return ____",
+              "level": "hard",
+              "kind": "complete"
+            }
+          ]
+        },
+        {
+          "id": "calibration",
+          "name": "Probability calibration",
+          "difficulty": "hard",
+          "explanation": "A calibrated model's probabilities match observed frequencies: of events given 70%, about 70% happen. A model can rank cases well and still be badly calibrated.",
+          "prerequisites": [
+            "logistic-regression"
+          ],
+          "sources": [
+            {
+              "title": "Calibration (statistics)",
+              "url": "https://en.wikipedia.org/wiki/Calibration_(statistics)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "calibration-1",
+              "question": "A calibrated model gives 100 separate cases a probability of 0.8. About how many should be positive?",
+              "options": [
+                "100",
+                "50",
+                "20",
+                "80"
+              ],
+              "answer": 3,
+              "explanation": "Calibration means that predicted probabilities match observed frequencies."
+            },
+            {
+              "id": "calibration-2",
+              "question": "Can a model have a high AUC and still be badly calibrated?",
+              "options": [
+                "No, because they measure the same thing",
+                "Yes, because AUC depends only on ranking",
+                "Only if there are no positives",
+                "Only for regression models"
+              ],
+              "answer": 1,
+              "explanation": "Squashing every score into a narrow range keeps the ranking but changes the probabilities."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unsupervised learning",
+      "concepts": [
+        {
+          "id": "kmeans",
+          "name": "K-means clustering",
+          "difficulty": "medium",
+          "explanation": "K-means alternates between assigning points to the nearest centre and moving each centre to the mean of its points. The result depends on the starting centres and the chosen k.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "K-means clustering",
+              "url": "https://en.wikipedia.org/wiki/K-means_clustering",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "kmeans-1",
+              "question": "Why do people run k-means several times with different starts?",
+              "options": [
+                "It needs labels from earlier runs",
+                "Each run adds one cluster",
+                "The first run never finishes",
+                "It can settle on a poor local solution"
+              ],
+              "answer": 3,
+              "explanation": "The algorithm improves its starting point but does not guarantee the best grouping."
+            },
+            {
+              "id": "kmeans-2",
+              "question": "X has shape (n, d) and C has shape (k, d). Which ending assigns each point to its nearest centre?",
+              "options": [
+                ".sum(axis=2).argmin(axis=0)",
+                ".sum(axis=1).argmin(axis=1)",
+                ".sum(axis=2).argmin(axis=1)",
+                ".sum(axis=2).argmax(axis=1)"
+              ],
+              "answer": 2,
+              "explanation": "The difference has shape (n, k, d). Summing over d gives distances (n, k), and argmin over k picks one centre per point.",
+              "code": "import numpy as np\n\ndef assign(X, C):\n    diff = X[:, None, :] - C[None, :, :]\n    return (diff ** 2)____",
+              "level": "hard",
+              "kind": "complete"
+            }
+          ]
+        },
+        {
+          "id": "pca",
+          "name": "Principal component analysis",
+          "difficulty": "hard",
+          "explanation": "PCA finds perpendicular directions that capture the most variance. Features on larger scales dominate unless the data are standardised first.",
+          "prerequisites": [
+            "eigenvectors",
+            "variance"
+          ],
+          "sources": [
+            {
+              "title": "Principal component analysis",
+              "url": "https://en.wikipedia.org/wiki/Principal_component_analysis",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "pca-1",
+              "question": "Why are features often standardised before PCA?",
+              "options": [
+                "Otherwise large-scale features dominate",
+                "PCA only accepts whole numbers",
+                "It removes the need for data",
+                "It makes every feature independent"
+              ],
+              "answer": 0,
+              "explanation": "PCA follows variance, and variance depends on the units used."
+            },
+            {
+              "id": "pca-2",
+              "question": "Complete the share of variance explained by each component.",
+              "options": [
+                "S ** 2 / (S ** 2).sum()",
+                "S / S.sum()",
+                "S ** 2 / (len(X) - 1)",
+                "np.sqrt(S) / np.sqrt(S).sum()"
+              ],
+              "answer": 0,
+              "explanation": "Variance is proportional to the squared singular values. Dividing by n - 1 gives the variances themselves, not their shares.",
+              "code": "import numpy as np\n\ndef explained_ratio(X):\n    X = X - X.mean(axis=0)\n    S = np.linalg.svd(X, compute_uv=False)\n    return ____",
+              "level": "hard",
+              "kind": "complete"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

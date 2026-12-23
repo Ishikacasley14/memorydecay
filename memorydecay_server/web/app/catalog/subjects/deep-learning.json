@@ -1,0 +1,408 @@
+{
+  "id": "deep-learning",
+  "name": "Deep Learning",
+  "description": "Neural networks, how they train and why they sometimes fail.",
+  "topics": [
+    {
+      "name": "Foundations",
+      "concepts": [
+        {
+          "id": "neural-network",
+          "name": "Artificial neural networks",
+          "difficulty": "easy",
+          "explanation": "A neural network stacks layers of weighted sums and nonlinear functions. Without the nonlinear part, any number of layers collapses into a single linear one.",
+          "prerequisites": [
+            "linear-regression"
+          ],
+          "sources": [
+            {
+              "title": "Neural network (machine learning)",
+              "url": "https://en.wikipedia.org/wiki/Neural_network_(machine_learning)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "relu",
+          "name": "ReLU activation",
+          "difficulty": "easy",
+          "explanation": "ReLU outputs positive inputs unchanged and turns negative inputs into zero. A unit that always receives negative inputs gets no gradient and stops learning.",
+          "prerequisites": [
+            "neural-network"
+          ],
+          "sources": [
+            {
+              "title": "Rectified linear unit",
+              "url": "https://en.wikipedia.org/wiki/Rectified_linear_unit",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "softmax",
+          "name": "Softmax",
+          "difficulty": "medium",
+          "explanation": "Softmax turns a list of scores into positive numbers that add up to one. Subtracting the largest score first gives the same answer and avoids numeric overflow.",
+          "prerequisites": [
+            "neural-network"
+          ],
+          "sources": [
+            {
+              "title": "Softmax function",
+              "url": "https://en.wikipedia.org/wiki/Softmax_function",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "softmax-1",
+              "question": "The same number is added to every softmax input. What happens to the output?",
+              "options": [
+                "Every value grows equally",
+                "It stays the same",
+                "It becomes uniform",
+                "It no longer adds to one"
+              ],
+              "answer": 1,
+              "explanation": "The added constant becomes a common factor that cancels."
+            },
+            {
+              "id": "softmax-2",
+              "question": "x is a batch of rows with very different scales. Which line keeps softmax accurate without overflow or division by zero?",
+              "options": [
+                "x - x.max(axis=-1, keepdims=True)",
+                "x - x.max()",
+                "x / x.max(axis=-1, keepdims=True)",
+                "x - x.max(axis=0, keepdims=True)"
+              ],
+              "answer": 0,
+              "explanation": "Each row needs its own maximum. A single global maximum can push a whole row to zero, and dividing changes the result.",
+              "code": "import numpy as np\n\ndef softmax(x):\n    z = ____\n    e = np.exp(z)\n    return e / e.sum(axis=-1, keepdims=True)",
+              "level": "hard",
+              "kind": "complete"
+            }
+          ]
+        },
+        {
+          "id": "cross-entropy",
+          "name": "Cross-entropy loss",
+          "difficulty": "medium",
+          "explanation": "Cross-entropy measures how poorly predicted probabilities match the true labels. A confident wrong prediction is penalised very heavily.",
+          "prerequisites": [
+            "conditional-probability"
+          ],
+          "sources": [
+            {
+              "title": "Cross-entropy",
+              "url": "https://en.wikipedia.org/wiki/Cross-entropy",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "cross-entropy-1",
+              "question": "The true class gets a predicted probability near zero. What happens to its cross-entropy loss?",
+              "options": [
+                "It approaches zero",
+                "It equals exactly one",
+                "It becomes very large",
+                "It becomes negative"
+              ],
+              "answer": 2,
+              "explanation": "The loss is minus the log of that probability, which grows without limit near zero."
+            },
+            {
+              "id": "cross-entropy-2",
+              "question": "Which binary cross-entropy from a raw score z stays finite and accurate for very large positive and negative z?",
+              "options": [
+                "np.log1p(np.exp(z)) - z * y",
+                "np.maximum(z, 0) - z * y + np.log1p(np.exp(np.abs(z)))",
+                "np.maximum(z, 0) - z * y",
+                "np.maximum(z, 0) - z * y + np.log1p(np.exp(-np.abs(z)))"
+              ],
+              "answer": 3,
+              "explanation": "This rearrangement only ever exponentiates a number that is zero or negative. The shorter log1p(exp(z)) form is correct on paper but overflows for large z.",
+              "code": "import numpy as np\n\ndef bce_with_logits(z, y):\n    return ____",
+              "level": "hard",
+              "kind": "complete"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Training",
+      "concepts": [
+        {
+          "id": "backpropagation",
+          "name": "Backpropagation",
+          "difficulty": "hard",
+          "explanation": "Backpropagation computes the gradient of the loss for every weight by moving backwards through the network. Reusing intermediate results makes it far cheaper than testing weights one by one.",
+          "prerequisites": [
+            "chain-rule",
+            "neural-network"
+          ],
+          "sources": [
+            {
+              "title": "Backpropagation",
+              "url": "https://en.wikipedia.org/wiki/Backpropagation",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "backpropagation-1",
+              "question": "What does backpropagation compute?",
+              "options": [
+                "The gradient of the loss for each weight",
+                "The best learning rate",
+                "The number of layers needed",
+                "The test accuracy"
+              ],
+              "answer": 0,
+              "explanation": "An optimiser then uses those gradients to update the weights."
+            },
+            {
+              "id": "backpropagation-2",
+              "question": "For out = relu(X @ W1) @ W2, d_out is the loss gradient at the output. Complete the gradient for W1.",
+              "options": [
+                "d_out @ W2.T",
+                "(d_out @ W2.T) * np.maximum(z1, 0)",
+                "(d_out @ W2.T) * (z1 > 0)",
+                "(d_out @ W2.T) * (z1 < 0)"
+              ],
+              "answer": 2,
+              "explanation": "The chain rule multiplies by ReLU's derivative, which is 1 where the input was positive and 0 elsewhere.",
+              "code": "import numpy as np\n\ndef grad_W1(X, W1, W2, d_out):\n    z1 = X @ W1\n    d_z1 = ____\n    return X.T @ d_z1",
+              "level": "hard",
+              "kind": "complete"
+            }
+          ]
+        },
+        {
+          "id": "adam",
+          "name": "Adam optimiser",
+          "difficulty": "hard",
+          "explanation": "Adam keeps running averages of the gradient and of its square to scale each weight's update. Both start at zero, so early values are corrected for that bias.",
+          "prerequisites": [
+            "sgd"
+          ],
+          "sources": [
+            {
+              "title": "Stochastic gradient descent",
+              "url": "https://en.wikipedia.org/wiki/Stochastic_gradient_descent",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "adam-1",
+              "question": "What does Adam track for each weight?",
+              "options": [
+                "Running averages of the gradient and its square",
+                "Only the latest gradient",
+                "The weight's full history",
+                "The validation loss"
+              ],
+              "answer": 0,
+              "explanation": "The first average smooths the direction and the second scales the step."
+            },
+            {
+              "id": "adam-2",
+              "question": "m starts at zero and t counts steps from 1. Which line corrects the bias in Adam's first average?",
+              "options": [
+                "m / (1 - b1 ** t)",
+                "m / (1 - b1)",
+                "m * (1 - b1 ** t)",
+                "m / (1 - b1 * t)"
+              ],
+              "answer": 0,
+              "explanation": "After t steps, the weights in the running average add up to 1 - b1^t. Dividing by that sum removes the pull towards the zero start.",
+              "code": "def corrected_mean(grads, b1=0.9):\n    m = 0.0\n    for t, g in enumerate(grads, start=1):\n        m = b1 * m + (1 - b1) * g\n        m_hat = ____\n    return m_hat",
+              "level": "hard",
+              "kind": "complete"
+            }
+          ]
+        },
+        {
+          "id": "sgd",
+          "name": "Stochastic gradient descent",
+          "difficulty": "medium",
+          "explanation": "Stochastic gradient descent updates weights using a small random batch. Each step is noisy but cheap, so it makes progress much sooner than using the full dataset each time.",
+          "prerequisites": [
+            "gradient"
+          ],
+          "sources": [
+            {
+              "title": "Stochastic gradient descent",
+              "url": "https://en.wikipedia.org/wiki/Stochastic_gradient_descent",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "dropout",
+          "name": "Dropout",
+          "difficulty": "medium",
+          "explanation": "Dropout randomly switches off units during training so that the network cannot rely on any single one. At prediction time all units are used.",
+          "prerequisites": [
+            "overfitting",
+            "neural-network"
+          ],
+          "sources": [
+            {
+              "title": "Dropout (neural networks)",
+              "url": "https://en.wikipedia.org/wiki/Dropout_(neural_networks)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "dropout-1",
+              "question": "When is dropout normally active?",
+              "options": [
+                "During training only",
+                "During prediction only",
+                "During both",
+                "Before the data are loaded"
+              ],
+              "answer": 0,
+              "explanation": "Prediction uses all units, so the output is stable."
+            },
+            {
+              "id": "dropout-2",
+              "question": "p is the chance of dropping a unit. Which ending keeps the expected activation unchanged, so that prediction needs no rescaling?",
+              "options": [
+                "* (1 - p)",
+                "/ p",
+                "/ (1 - p)",
+                "* p"
+              ],
+              "answer": 2,
+              "explanation": "Only a share 1 - p of units survive, so the survivors are scaled up by its inverse. This is called inverted dropout.",
+              "code": "import numpy as np\n\ndef dropout_train(x, p, rng):\n    keep = rng.random(x.shape) >= p\n    return x * keep ____",
+              "level": "medium",
+              "kind": "complete"
+            }
+          ]
+        },
+        {
+          "id": "batch-normalization",
+          "name": "Batch normalization",
+          "difficulty": "hard",
+          "explanation": "Batch normalization rescales activations using statistics from the current batch, then applies a learned scale and shift. At prediction time it uses averages stored during training.",
+          "prerequisites": [
+            "variance",
+            "neural-network"
+          ],
+          "sources": [
+            {
+              "title": "Batch normalization",
+              "url": "https://en.wikipedia.org/wiki/Batch_normalization",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "batch-normalization-1",
+              "question": "Which statistics does batch normalization use at prediction time?",
+              "options": [
+                "Those of the current test batch",
+                "Always mean 0 and variance 1",
+                "Those of the first training batch",
+                "Averages stored during training"
+              ],
+              "answer": 3,
+              "explanation": "Stored averages mean that one prediction does not depend on what else is in the batch."
+            },
+            {
+              "id": "batch-normalization-2",
+              "question": "x has shape (batch, channels, height, width). Which axes give one mean per channel, as batch normalization needs?",
+              "options": [
+                "(0, 2, 3)",
+                "0",
+                "(2, 3)",
+                "1"
+              ],
+              "answer": 0,
+              "explanation": "Averaging over the batch and both spatial axes leaves one value per channel. Using (2, 3) alone gives instance normalization.",
+              "code": "import numpy as np\n\ndef normalise(x, eps=1e-5):\n    axes = ____\n    mean = x.mean(axis=axes, keepdims=True)\n    var = x.var(axis=axes, keepdims=True)\n    return (x - mean) / np.sqrt(var + eps)",
+              "level": "hard",
+              "kind": "complete"
+            }
+          ]
+        },
+        {
+          "id": "vanishing-gradient",
+          "name": "Vanishing gradients",
+          "difficulty": "hard",
+          "explanation": "In deep networks, multiplying many small derivatives can leave almost no gradient for the early layers. Residual connections, careful initialisation and suitable activations help.",
+          "prerequisites": [
+            "backpropagation"
+          ],
+          "sources": [
+            {
+              "title": "Vanishing gradient problem",
+              "url": "https://en.wikipedia.org/wiki/Vanishing_gradient_problem",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Architectures",
+      "concepts": [
+        {
+          "id": "cnn",
+          "name": "Convolutional neural networks",
+          "difficulty": "medium",
+          "explanation": "A convolutional network slides small shared filters over an input to detect local patterns. Sharing filters needs far fewer weights than connecting every input to every unit.",
+          "prerequisites": [
+            "neural-network"
+          ],
+          "sources": [
+            {
+              "title": "Convolutional neural network",
+              "url": "https://en.wikipedia.org/wiki/Convolutional_neural_network",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "cnn-1",
+              "question": "Why does a convolutional layer need fewer weights than a fully connected one?",
+              "options": [
+                "It ignores most of the image",
+                "It stores weights as integers",
+                "It has no bias terms",
+                "The same small filter is reused across positions"
+              ],
+              "answer": 3,
+              "explanation": "One filter is learned once and applied everywhere."
+            },
+            {
+              "id": "cnn-2",
+              "question": "Complete the output length of a convolution over n values.",
+              "options": [
+                "(n + 2 * pad - k) // stride + 1",
+                "(n + 2 * pad - k + 1) // stride",
+                "(n + pad - k) // stride + 1",
+                "(n + 2 * pad) // stride - k + 1"
+              ],
+              "answer": 0,
+              "explanation": "Padding is added on both sides. The filter's first position counts as one, and each full stride adds another.",
+              "code": "def conv_length(n, k, stride=1, pad=0):\n    return ____",
+              "level": "medium",
+              "kind": "complete"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

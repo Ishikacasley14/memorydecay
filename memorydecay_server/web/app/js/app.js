@@ -6,12 +6,13 @@ import { KEYS } from './data/storage.js';
 import { h } from './ui/dom.js';
 import { dashboardView } from './ui/dashboard.js';
 import { libraryView } from './ui/library.js';
+import { exploreView, setExploreRedraw } from './ui/explore.js';
 import { quizView, setQuizRedraw, leaveQuiz, quizIsSaving, resetQuiz } from './ui/quiz.js';
 import { analyticsView } from './ui/analytics.js';
 import { demoBar, enterDemo, setDemoRedraw } from './ui/demo.js';
 import { renderTour, setTourRedraw } from './ui/tour.js';
 
-const ROUTES = { dashboard: 'Dashboard', library: 'Study Library', quiz: 'Quiz', analytics: 'Analytics' };
+const ROUTES = { dashboard: 'Dashboard', explore: 'Explore', library: 'Study Library', quiz: 'Quiz', analytics: 'Analytics' };
 
 // Merely reading `localStorage` can throw when a browser blocks it.
 let area;
@@ -38,6 +39,7 @@ function render(moveFocus = false) {
   const focused = document.activeElement?.getAttribute?.('data-focus');
   const view = {
     dashboard: () => dashboardView(store),
+    explore: () => exploreView(store, id),
     library: () => libraryView(store, id),
     quiz: () => quizView(store),
     analytics: () => analyticsView(store, id, render),
@@ -69,6 +71,7 @@ function render(moveFocus = false) {
 
 setQuizRedraw(render);
 setDemoRedraw(render);
+setExploreRedraw((page) => { if (route().name === 'explore' && (page ?? null) === route().id) render(); });
 setTourRedraw(render);
 store.subscribe(() => { if (!quizIsSaving()) render(); });
 demoButton.addEventListener('click', () => enterDemo(store));

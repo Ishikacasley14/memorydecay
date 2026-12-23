@@ -1,4 +1,4 @@
-import { h, statusBadge, pageHeader } from './dom.js';
+import { h, statusBadge, pageHeader, codeBlock, outLink } from './dom.js';
 import { percent, days } from './format.js';
 import { subjectDialog, conceptDialog, cardDialog, confirmDialog, field } from './dialogs.js';
 import { rankConcepts } from '../core/scheduler.js';
@@ -13,6 +13,8 @@ const small = (text, label, onclick, extra = '') =>
 function cardItem(store, card) {
   return h('li', { class: 'card' },
     h('p', { class: 'card-q' }, card.question),
+    card.code && codeBlock(card.code),
+    card.origin === 'ai' && h('p', { class: 'hint' }, 'Drafted with AI and approved by you.'),
     h('details', null,
       h('summary', null, 'Show answer'),
       h('p', { class: 'card-a' }, card.options[card.correctIndex]),
@@ -39,6 +41,9 @@ function conceptItem(store, entry) {
       statusBadge(entry.status)),
     h('div', { class: 'concept-body' },
       concept.note && h('p', { class: 'note' }, concept.note),
+      (concept.source || concept.catalogId) && h('p', { class: 'hint' },
+        concept.source && ['Source: ', outLink(concept.source.url, concept.source.title), '. '],
+        concept.catalogId && h('a', { href: `#/explore/${encodeURIComponent(concept.catalogId)}` }, 'See it in Explore')),
       cards.length ? h('ul', { class: 'cards' }, cards.map((c) => cardItem(store, c)))
         : h('p', { class: 'empty' }, 'No flashcards yet. Add one so this concept can appear in quizzes.'),
       h('div', { class: 'row-actions' },
@@ -112,7 +117,7 @@ export function libraryView(store, conceptId) {
     pageHeader('Study library', 'Subjects, concepts and the flashcards that test them.',
       h('button', { type: 'button', class: 'button', 'data-focus': 'new-subject', onclick: () => subjectDialog(store) }, 'New subject'),
       state.subjects.length > 0 && h('button', { type: 'button', class: 'button primary', 'data-focus': 'new-concept', onclick: () => conceptDialog(store) }, 'New concept')),
-    !state.subjects.length && h('p', { class: 'empty' }, 'Start with a subject, such as \u201cStatistics\u201d. Then add the concepts you want to remember.'),
+    !state.subjects.length && h('p', { class: 'empty' }, 'Start with a subject, such as \u201cStatistics\u201d. Then add the concepts you want to remember. You can also pick ready-made topics in ', h('a', { href: '#/explore' }, 'Explore'), '.'),
     state.subjects.map((subject) => {
       const entries = ranked.filter((e) => e.concept.subjectId === subject.id)
         .sort((a, b) => a.concept.name.localeCompare(b.concept.name));

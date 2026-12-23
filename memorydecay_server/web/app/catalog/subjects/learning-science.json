@@ -1,0 +1,282 @@
+{
+  "id": "learning-science",
+  "name": "Science of Learning",
+  "description": "What research says about memory, practice and forgetting.",
+  "topics": [
+    {
+      "name": "Memory",
+      "concepts": [
+        {
+          "id": "forgetting-curve",
+          "name": "Forgetting curve",
+          "difficulty": "easy",
+          "explanation": "The forgetting curve describes how recall drops over time without review, quickly at first and then more slowly. MemoryDecay uses a simple exponential version of it.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Forgetting curve",
+              "url": "https://en.wikipedia.org/wiki/Forgetting_curve",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "forgetting-curve-1",
+              "question": "Without review, how does recall usually change after learning?",
+              "options": [
+                "It drops at a constant rate",
+                "It drops quickly, then more slowly",
+                "It stays level, then vanishes",
+                "It improves with time"
+              ],
+              "answer": 1,
+              "explanation": "Most loss happens early, which is why an early review is useful."
+            },
+            {
+              "id": "forgetting-curve-2",
+              "question": "In MemoryDecay, a concept has a half-life of 4 days. What is its estimated recall after 4 days without review?",
+              "options": [
+                "70%",
+                "25%",
+                "0%",
+                "50%"
+              ],
+              "answer": 3,
+              "explanation": "The half-life is the time for estimated recall to fall to a half."
+            }
+          ]
+        },
+        {
+          "id": "working-memory",
+          "name": "Working memory",
+          "difficulty": "easy",
+          "explanation": "Working memory holds and manipulates a small amount of information for a short time. Overloading it makes new material hard to follow.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Working memory",
+              "url": "https://en.wikipedia.org/wiki/Working_memory",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "cognitive-load",
+          "name": "Cognitive load",
+          "difficulty": "medium",
+          "explanation": "Cognitive load is the mental effort a task demands. Clear examples and fewer distractions leave more capacity for the idea being learned.",
+          "prerequisites": [
+            "working-memory"
+          ],
+          "sources": [
+            {
+              "title": "Cognitive load",
+              "url": "https://en.wikipedia.org/wiki/Cognitive_load",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "chunking",
+          "name": "Chunking",
+          "difficulty": "easy",
+          "explanation": "Chunking groups pieces of information into larger meaningful units. Experts can hold more because each unit packs in more knowledge.",
+          "prerequisites": [
+            "working-memory"
+          ],
+          "sources": [
+            {
+              "title": "Chunking (psychology)",
+              "url": "https://en.wikipedia.org/wiki/Chunking_(psychology)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "memory-consolidation",
+          "name": "Memory consolidation",
+          "difficulty": "hard",
+          "explanation": "Consolidation is the process that makes new memories more stable over time. Research links sleep to it, though the mechanisms are still being studied.",
+          "prerequisites": [
+            "working-memory"
+          ],
+          "sources": [
+            {
+              "title": "Memory consolidation",
+              "url": "https://en.wikipedia.org/wiki/Memory_consolidation",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Practice",
+      "concepts": [
+        {
+          "id": "spaced-repetition",
+          "name": "Spaced repetition",
+          "difficulty": "easy",
+          "explanation": "Spaced repetition reviews material at growing intervals. Successful recalls push the next review further away, and mistakes bring it closer.",
+          "prerequisites": [
+            "forgetting-curve"
+          ],
+          "sources": [
+            {
+              "title": "Spaced repetition",
+              "url": "https://en.wikipedia.org/wiki/Spaced_repetition",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "spaced-repetition-1",
+              "question": "What usually happens to the review interval after a successful recall?",
+              "options": [
+                "It gets longer",
+                "It gets shorter",
+                "It stays at one day",
+                "It resets"
+              ],
+              "answer": 0,
+              "explanation": "A successful recall suggests that the memory can last longer before the next review."
+            },
+            {
+              "id": "spaced-repetition-2",
+              "question": "MemoryDecay doubles the half-life after a correct answer and halves it after a wrong one. What does this code print?",
+              "options": [
+                "16.0 0.71",
+                "4.0 0.25",
+                "8.0 0.71",
+                "8.0 0.5"
+              ],
+              "answer": 3,
+              "explanation": "The half-life goes 4, 8, 16, then back to 8. After exactly one half-life, estimated recall is 0.5.",
+              "code": "half_life = 4.0\nfor correct in [True, True, False]:\n    half_life *= 2 if correct else 0.5\ndays = 8\nrecall = 2 ** (-days / half_life)\nprint(half_life, round(recall, 2))",
+              "level": "medium",
+              "kind": "output"
+            }
+          ]
+        },
+        {
+          "id": "spacing-effect",
+          "name": "Spacing effect",
+          "difficulty": "easy",
+          "explanation": "Study spread over time is usually remembered longer than the same amount of study in one block. Cramming can still look better on a test taken straight away.",
+          "prerequisites": [
+            "forgetting-curve"
+          ],
+          "sources": [
+            {
+              "title": "Spacing effect",
+              "url": "https://en.wikipedia.org/wiki/Spacing_effect",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "testing-effect",
+          "name": "Testing effect",
+          "difficulty": "easy",
+          "explanation": "Trying to recall something strengthens memory more than reading it again in many studies. Feedback matters, especially after a wrong answer.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Testing effect",
+              "url": "https://en.wikipedia.org/wiki/Testing_effect",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "testing-effect-1",
+              "question": "After reading a chapter, which activity usually helps long-term memory more?",
+              "options": [
+                "Recalling the main points without looking",
+                "Reading it again straight away",
+                "Highlighting every key line",
+                "Copying the chapter out"
+              ],
+              "answer": 0,
+              "explanation": "Retrieving information is itself a strong form of practice."
+            },
+            {
+              "id": "testing-effect-2",
+              "question": "What should follow a wrong answer in a self-test?",
+              "options": [
+                "No information until next week",
+                "An easier subject",
+                "Feedback with the correct answer",
+                "Deleting the question"
+              ],
+              "answer": 2,
+              "explanation": "Feedback stops the mistake from being practised."
+            }
+          ]
+        },
+        {
+          "id": "interleaving",
+          "name": "Interleaved practice",
+          "difficulty": "medium",
+          "explanation": "Interleaving mixes different kinds of problems instead of finishing one kind at a time. It can feel harder but gives practice in choosing the right method.",
+          "prerequisites": [
+            "spacing-effect"
+          ],
+          "sources": [
+            {
+              "title": "Varied practice",
+              "url": "https://en.wikipedia.org/wiki/Varied_practice",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "desirable-difficulty",
+          "name": "Desirable difficulties",
+          "difficulty": "medium",
+          "explanation": "Some challenges slow learning now but improve it later, such as spacing and self-testing. A difficulty helps only if the learner can overcome it.",
+          "prerequisites": [
+            "testing-effect",
+            "spacing-effect"
+          ],
+          "sources": [
+            {
+              "title": "Desirable difficulty",
+              "url": "https://en.wikipedia.org/wiki/Desirable_difficulty",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Self-regulation",
+      "concepts": [
+        {
+          "id": "metacognition",
+          "name": "Metacognition",
+          "difficulty": "medium",
+          "explanation": "Metacognition is thinking about your own thinking, including judging what you know. Rereading can create a false sense of mastery that a quick self-test exposes.",
+          "prerequisites": [
+            "testing-effect"
+          ],
+          "sources": [
+            {
+              "title": "Metacognition",
+              "url": "https://en.wikipedia.org/wiki/Metacognition",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    }
+  ]
+}

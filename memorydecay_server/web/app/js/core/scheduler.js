@@ -95,9 +95,11 @@ export function shuffle(items, random = Math.random) {
  * Build a quiz: weakest concept first, ONE question per concept. Asking twice
  * would change the half-life twice in a minute, which says nothing about
  * long-term memory. Within a concept, pick the least recently asked card.
+ * With `extras`, the concept's other cards follow as practice that is marked
+ * but does not change the memory estimate.
  */
 export function buildQuiz(state, nowMs, {
-  scope = 'due', conceptId = null, subjectId = null, limit = 5, random = Math.random,
+  scope = 'due', conceptId = null, subjectId = null, limit = 5, extras = false, random = Math.random,
 } = {}) {
   const lastAsked = new Map();
   for (const a of state.attempts) {
@@ -108,17 +110,17 @@ export function buildQuiz(state, nowMs, {
     .filter((entry) => (conceptId ? entry.concept.id === conceptId : scope === 'all' || entry.due))
     .filter((entry) => !subjectId || entry.concept.subjectId === subjectId)
     .slice(0, limit)
-    .map(({ concept }) => {
+    .flatMap(({ concept }) => {
       const cards = state.flashcards
         .filter((card) => card.conceptId === concept.id)
         .sort((a, b) => (lastAsked.get(a.id) ?? 0) - (lastAsked.get(b.id) ?? 0));
-      const card = cards[0];
-      return {
+      return (extras ? cards : cards.slice(0, 1)).map((card, i) => ({
         conceptId: concept.id,
         cardId: card.id,
+        practice: i > 0,
         // Remember original positions so the stored answer stays meaningful.
         options: shuffle(card.options.map((text, index) => ({ text, index })), random),
-      };
+      }));
     });
 }
 

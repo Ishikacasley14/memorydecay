@@ -286,6 +286,120 @@ const tests = {
     assert.match(await page.locator('.curve').innerText(), /Fell below 70% on/);
   },
 
+  async 'explore: discover, learn, quiz, estimate retention and schedule the next review'(page) {
+    await go(page, '#/explore');
+    const index = await page.evaluate(() => fetch('catalog/index.json').then((r) => r.json()));
+    const lead = page.locator('.page-head .lead');
+    await lead.waitFor();
+    const quizzes = index.concepts.filter((c) => c.questions).length;
+    assert.ok((await lead.innerText()).startsWith(`${index.concepts.length} concepts in ${index.subjects.length} subjects. ${quizzes} have a ready quiz`));
+    assert.equal(await page.locator('.tree').count(), index.subjects.length);
+
+    // Discover: search as you type, then narrow down.
+    await page.getByLabel('Search the catalog').pressSequentially('softmax');
+    assert.equal(await page.locator('.topic-name').first().innerText(), 'Softmax');
+    await page.getByLabel('Difficulty').selectOption('hard');
+    assert.ok(!(await page.locator('.topic-name').allInnerTexts()).includes('Softmax'));
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await page.getByLabel('Search the catalog').fill('softmax');
+    await page.getByRole('button', { name: 'Bookmark: Softmax' }).click();
+    await page.getByRole('link', { name: 'Softmax', exact: true }).click();
+
+    // Learn.
+    const main = page.locator('main');
+    await page.getByRole('heading', { name: 'Learn first' }).waitFor();
+    assert.match(await main.innerText(), /positive numbers that add up to one/);
+    assert.ok(await main.getByRole('link', { name: 'Artificial neural networks' }).isVisible());
+    assert.equal(await main.getByRole('link', { name: /Softmax function/ }).getAttribute('href'), 'https://en.wikipedia.org/wiki/Softmax_function');
+
+    // Quiz: the first answer counts, the coding question is practice.
+    await page.getByRole('button', { name: 'Add and take the quiz' }).click();
+    await answer(page, true);
+    assert.match(await page.locator('.feedback').innerText(), /4 days \u2192 8 days/);
+    await page.getByRole('button', { name: 'Next question' }).click();
+    await page.locator('.code').waitFor();
+    await answer(page, false);
+    assert.match(await page.locator('.feedback').innerText(), /extra practice/);
+    await page.getByRole('button', { name: 'See summary' }).click();
+    assert.match(await page.locator('h1').innerText(), /1 of 2 correct/);
+
+    // Retention and the next review: 8 * log2(1 / 0.7) = 4.1 days.
+    await page.getByRole('link', { name: 'Back to Softmax' }).click();
+    assert.match(await page.locator('.memory').innerText(), /100%[\s\S]*8 days[\s\S]*in 4\.1 days/);
+    const saved = JSON.parse(await read(page));
+    const mine = saved.concepts.find((c) => c.catalogId === 'softmax');
+    assert.equal(saved.attempts.filter((a) => a.conceptId === mine.id).length, 1);
+    await go(page, '#/dashboard');
+    assert.equal(await page.locator('.entry', { hasText: 'Softmax' }).count(), 1);
+
+    await page.reload();
+    await go(page, '#/explore');
+    await page.getByLabel('Only my bookmarks').check();
+    assert.deepEqual(await page.locator('.topic-name').allInnerTexts(), ['Softmax']);
+    assert.match(await page.locator('.topic-facts').innerText(), /In your library/);
+  },
+
+  async 'explore: Wikipedia search, AI drafts with review, cache and failures'(page) {
+    const requests = [];
+    let mode = 'ok';
+    const intro = 'Entropy measures the average uncertainty of a random variable. A fair coin has an entropy of one bit.';
+    const reply = (route, body) => route.fulfill({ json: body, headers: { 'access-control-allow-origin': '*' } });
+    await page.route(/wikipedia\.org|wikidata\.org/, (route) => {
+      const url = new URL(route.request().url());
+      requests.push(url.href);
+      if (mode === 'offline') return route.abort();
+      if (url.hostname.includes('wikidata')) {
+        return reply(route, url.searchParams.get('props') === 'sitelinks'
+          ? { entities: { Q2: { sitelinks: { enwiki: { title: 'Information theory' } } } } }
+          : { entities: { Q1: { descriptions: { en: { value: 'average information of a source' } }, claims: { P361: [{ mainsnak: { datavalue: { value: { id: 'Q2' } } } }] } } } });
+      }
+      return reply(route, { query: { pages: [{ title: 'Entropy (information theory)', index: 1, extract: intro, lastrevid: 7, pageprops: { wikibase_item: 'Q1' } }] } });
+    });
+    await go(page, '#/explore');
+    const search = async (words) => {
+      await page.getByLabel('Search Wikipedia').fill(words);
+      await page.locator('.wikipedia').getByRole('button', { name: 'Search' }).click();
+    };
+    await search('entropy');
+    await page.getByRole('link', { name: 'Entropy (information theory)', exact: true }).click();
+    await page.getByRole('heading', { name: 'Related topics' }).waitFor();
+    const text = await page.locator('main').innerText();
+    assert.match(text, /CC BY-SA 4\.0/);
+    assert.match(text, /Part of: Information theory/);
+    assert.equal(requests.length, 4);
+
+    await page.getByRole('button', { name: 'Start' }).click();
+    assert.ok((await page.getByLabel('Prompt with the source text').inputValue()).includes(intro));
+    const card = { question: 'What is the entropy of a fair coin?', options: ['One bit', 'Two bits', 'Zero bits', 'Half a bit'], answerIndex: 0, explanation: 'Both sides are equally likely.', quote: 'A fair coin has an entropy of one bit.' };
+    await page.getByLabel('Reply').fill('not json');
+    await page.getByRole('button', { name: 'Check the reply' }).click();
+    assert.match(await page.locator('.ai .message').innerText(), /No flashcards were found/);
+    await page.getByLabel('Reply').fill(JSON.stringify([card, { ...card, question: 'Who invented it?', quote: 'It was invented by a famous physicist.' }]));
+    await page.getByRole('button', { name: 'Check the reply' }).click();
+    assert.match(await page.locator('.draft').nth(1).innerText(), /Can\u2019t be saved/);
+    assert.ok(await page.getByRole('button', { name: 'Approve a card to save it' }).isDisabled());
+    await page.getByRole('button', { name: /^Edit draft/ }).click();
+    await page.locator('dialog').getByLabel('Why is that the answer?').fill('Two equally likely outcomes need one bit.');
+    await page.locator('dialog').getByRole('button', { name: 'Save flashcard' }).click();
+    await page.getByLabel('I checked this card').check();
+    await page.getByRole('button', { name: 'Save 1 approved card' }).click();
+    await page.getByRole('button', { name: 'Take the quiz' }).click();
+    const asked = await answer(page, false);
+    assert.equal(asked.explanation, 'Two equally likely outcomes need one bit.');
+    assert.equal(asked.origin, 'ai');
+
+    // Cached results still work offline; new searches explain the problem.
+    mode = 'offline';
+    await page.reload();
+    await go(page, '#/explore');
+    await search('entropy');
+    await page.getByRole('link', { name: 'Entropy (information theory)', exact: true }).waitFor();
+    assert.equal(requests.length, 4, 'the cache answered');
+    await search('something new');
+    await page.getByText('Wikipedia can\u2019t be reached. Check your connection').waitFor();
+    page.expectedErrors = /ERR_FAILED/;
+  },
+
   async 'corrupted saved data is recovered with a clear message'(page) {
     await page.evaluate((k) => localStorage.setItem(k, '{broken'), REAL);
     await page.reload();
@@ -310,8 +424,9 @@ const tests = {
       if (demo) { await go(page, '#/dashboard'); await page.getByRole('button', { name: 'Try demo mode' }).click(); }
       for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 800 });
-        for (const hash of ['#/dashboard', '#/library/p-values', '#/quiz', '#/analytics/decorators']) {
+        for (const hash of ['#/dashboard', '#/library/p-values', '#/quiz', '#/analytics/decorators', '#/explore', '#/explore/transformer']) {
           await go(page, hash);
+          if (hash === '#/explore/transformer') await page.getByRole('heading', { name: 'Learn first' }).waitFor();
           await check(`${hash} at ${width}px${demo ? ' in demo mode' : ''}`);
         }
       }
@@ -341,7 +456,8 @@ async function runJob({ device, options, name, run }) {
     await page.goto(`${base}/`);
     await page.locator('h1').waitFor();
     await run(page);
-    assert.deepEqual(problems, []);
+    // A test that simulates a failure lists the browser message it causes.
+    assert.deepEqual(problems.filter((p) => !page.expectedErrors?.test(p)), []);
     console.log(`PASS  ${device.padEnd(8)} ${name}`);
   } catch (error) {
     failed++;

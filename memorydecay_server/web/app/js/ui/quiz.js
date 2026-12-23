@@ -1,4 +1,4 @@
-import { h, statusBadge, pageHeader, segmented } from './dom.js';
+import { h, statusBadge, pageHeader, segmented, codeBlock } from './dom.js';
 import { percent, days, fromNow } from './format.js';
 import { buildQuiz, rankConcepts, summarize, shuffle } from '../core/scheduler.js';
 import { recallProbability, dueAt } from '../core/memory.js';
@@ -13,12 +13,13 @@ let redraw = () => {};
 export const setQuizRedraw = (fn) => { redraw = fn; };
 export function resetQuiz() { session = null; }
 
-export function startQuiz(store, options) {
+/** `back` is the page to offer at the end, as { href, label }. */
+export function startQuiz(store, { back = null, ...options }) {
   const now = store.clock.now();
   const items = buildQuiz(store.state, now, options);
   if (!items.length) return;
   session = {
-    id: newId(), items, index: 0, selected: null, attempt: null, results: [],
+    id: newId(), items, index: 0, selected: null, attempt: null, results: [], practice: [], back,
     retentionBefore: summarize(rankConcepts(store.state, now)).retention,
   };
   if (location.hash === '#/quiz') redraw(true); else location.hash = '#/quiz';
@@ -95,10 +96,18 @@ function questionView(store) {
       h('progress', { max: session.items.length, value: position - (attempt ? 0 : 1), 'aria-label': 'Quiz progress' })),
     h('p', { class: 'quiz-concept' }, concept.name),
     h('h1', { class: 'quiz-question', tabindex: '-1' }, card.question),
+    card.code && codeBlock(card.code),
     h('form', {
       onsubmit: (e) => {
         e.preventDefault();
         if (session.selected === null || session.attempt) return;
+        if (item.practice) {
+          session.attempt = { selectedIndex: session.selected, correct: session.selected === card.correctIndex };
+          session.practice.push(session.attempt);
+          redraw(false);
+          document.querySelector('.feedback')?.focus();
+          return;
+        }
         // Saving normally redraws the page. Hold that back until the result is
         // in the session, so the feedback appears in a single step.
         session.saving = true;
@@ -112,20 +121,22 @@ function questionView(store) {
         document.querySelector('.feedback')?.focus();
       },
     },
-    h('fieldset', { class: 'answers' }, h('legend', { class: 'sr-only' }, 'Choose one answer'), item.options.map(choice)),
+    h('fieldset', { class: card.code ? 'answers answers-code' : 'answers' }, h('legend', { class: 'sr-only' }, 'Choose one answer'), item.options.map(choice)),
     !attempt && submit),
     attempt && h('section', { class: `feedback ${attempt.correct ? 'feedback-right' : 'feedback-wrong'}`, tabindex: '-1' },
       h('h2', null, attempt.correct ? 'Correct' : 'Not quite'),
       !attempt.correct && h('p', null, 'The answer is ', h('b', null, card.options[card.correctIndex]), '.'),
       h('p', null, card.explanation),
-      h('dl', { class: 'change' },
+      item.practice
+        ? h('p', { class: 'hint' }, 'This one was extra practice. Only the first question of a topic changes its memory estimate, because several answers within a minute say little about long-term memory.')
+        : [h('dl', { class: 'change' },
         h('div', null, h('dt', null, 'Recall before'), h('dd', null, percent(attempt.recallBefore))),
         h('div', null, h('dt', null, 'Recall now'), h('dd', null, '100%')),
         h('div', null, h('dt', null, 'Half-life'), h('dd', null, `${days(attempt.halfLifeBefore)} \u2192 ${days(attempt.halfLifeAfter)}`)),
         h('div', null, h('dt', null, 'Recall in 2 days'), h('dd', null, percent(recallProbability(2, attempt.halfLifeAfter))))),
       h('p', { class: 'hint' }, attempt.correct
         ? 'You retrieved it, so the model expects it to fade more slowly and moves the next review further away.'
-        : 'You have just read the answer, so it is fresh again. The model expects it to fade faster and brings the next review closer.'),
+        : 'You have just read the answer, so it is fresh again. The model expects it to fade faster and brings the next review closer.')],
       h('button', {
         type: 'button', class: 'button primary', onclick: () => {
           if (last) { finish(store, true); return; }
@@ -148,18 +159,20 @@ function summaryView(store) {
   const now = store.clock.now();
   const results = session.results.filter((r) => state.concepts.some((c) => c.id === r.conceptId));
   if (!results.length) { session = null; return setupView(store); }
-  const right = results.filter((r) => r.correct).length;
+  const { practice, back } = session;
+  const right = [...results, ...practice].filter((r) => r.correct).length;
   const concepts = new Map(state.concepts.map((c) => [c.id, c]));
   const ranked = rankConcepts(state, now);
   const { retention, due } = summarize(ranked);
   const missed = results.filter((r) => !r.correct).map((r) => concepts.get(r.conceptId).name);
   const next = [...ranked].sort((a, b) => a.dueAt - b.dueAt).find((e) => !e.due);
   return h('div', { class: 'narrow' },
-    pageHeader(`${right} of ${results.length} correct`,
+    pageHeader(`${right} of ${results.length + practice.length} correct`,
       missed.length ? `Look again at ${new Intl.ListFormat('en').format(missed)}. ${missed.length === 1 ? 'It' : 'They'} will come back sooner.`
         : 'Every concept in this session moved to a longer half-life.'),
     h('p', { class: 'summary-line' }, 'Estimated overall retention went from ', h('b', null, percent(session.retentionBefore)), ' to ', h('b', null, percent(retention)), '. ',
       due ? `${due} concept${due === 1 ? ' is' : 's are'} still due.` : next ? `Nothing is due now. Next up is ${next.concept.name}, ${fromNow(next.dueAt, now)}.` : ''),
+    practice.length > 0 && h('p', { class: 'summary-line' }, `The table shows the question that updated your memory estimate. The other ${practice.length === 1 ? 'one was' : `${practice.length} were`} practice.`),
     h('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': 'Session results' }, h('table', null,
       h('thead', null, h('tr', null, ['Concept', 'Answer', 'Recall before', 'Half-life', 'Next review'].map((t) => h('th', { scope: 'col' }, t)))),
       h('tbody', null, results.map((r) => {
@@ -169,6 +182,7 @@ function summaryView(store) {
           h('td', { class: 'num' }, `${days(r.halfLifeBefore)} \u2192 ${days(r.halfLifeAfter)}`), h('td', null, fromNow(dueAt(c), now)));
       })))),
     h('div', { class: 'actions' },
+      back && h('a', { class: 'button', href: back.href }, back.label),
       due > 0 && h('button', { type: 'button', class: 'button primary', onclick: () => { session = null; startQuiz(store, { scope: 'due', limit: setup.limit }); redraw(true); } }, 'Keep going'),
       h('a', { class: due ? 'button' : 'button primary', href: '#/dashboard' }, 'Back to dashboard')));
 }

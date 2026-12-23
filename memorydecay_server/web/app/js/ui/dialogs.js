@@ -68,9 +68,11 @@ export function conceptDialog(store, { concept = null, subjectId = null } = {}) 
   });
 }
 
-export function cardDialog(store, conceptId, card = null) {
+/** `onSave` replaces the usual saving, for drafts that aren't in the library yet. */
+export function cardDialog(store, conceptId, card = null, onSave = null) {
   const question = h('textarea', { rows: 2, 'data-field': 'question', maxlength: LIMITS.question, autofocus: true, value: card?.question ?? '' });
   const explanation = h('textarea', { rows: 3, 'data-field': 'explanation', maxlength: LIMITS.explanation, value: card?.explanation ?? '' });
+  const code = h('textarea', { rows: card?.code ? 8 : 2, class: 'code-input', 'data-field': 'code', maxlength: LIMITS.code, spellcheck: 'false', value: card?.code ?? '' });
   const rows = [0, 1, 2, 3].map((i) => ({
     radio: h('input', { type: 'radio', name: 'correct', value: String(i), checked: i === (card?.correctIndex ?? 0), 'aria-label': `Choice ${i + 1} is correct` }),
     text: h('input', {
@@ -80,6 +82,7 @@ export function cardDialog(store, conceptId, card = null) {
   }));
   open(card ? 'Edit flashcard' : 'New flashcard', h('div', null,
     field('Question', question),
+    field('Code (optional)', code),
     h('fieldset', { class: 'choices' },
       h('legend', null, 'Answer choices'),
       h('p', { class: 'hint' }, 'Select the circle beside the correct answer. Choices are shuffled in the quiz.'),
@@ -89,11 +92,13 @@ export function cardDialog(store, conceptId, card = null) {
     onSubmit: () => {
       const input = {
         question: question.value,
+        code: code.value,
         options: rows.map((r) => r.text.value),
         correctIndex: rows.findIndex((r) => r.radio.checked),
         explanation: explanation.value,
       };
-      if (card) store.updateCard(card.id, input);
+      if (onSave) onSave(input);
+      else if (card) store.updateCard(card.id, input);
       else store.addCard(conceptId, input);
     },
   });

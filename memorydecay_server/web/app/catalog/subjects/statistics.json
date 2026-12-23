@@ -1,0 +1,314 @@
+{
+  "id": "statistics",
+  "name": "Probability and Statistics",
+  "description": "Reasoning carefully about uncertainty and evidence.",
+  "topics": [
+    {
+      "name": "Probability",
+      "concepts": [
+        {
+          "id": "conditional-probability",
+          "name": "Conditional probability",
+          "difficulty": "easy",
+          "explanation": "Conditional probability is the chance of one event given that another has happened. The order matters: P(A given B) is generally not P(B given A).",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Conditional probability",
+              "url": "https://en.wikipedia.org/wiki/Conditional_probability",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "bayes",
+          "name": "Bayes' theorem",
+          "difficulty": "medium",
+          "explanation": "Bayes' theorem updates a belief when new evidence arrives. It combines how well the evidence fits a hypothesis with how likely that hypothesis was beforehand.",
+          "prerequisites": [
+            "conditional-probability"
+          ],
+          "sources": [
+            {
+              "title": "Bayes' theorem",
+              "url": "https://en.wikipedia.org/wiki/Bayes'_theorem",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "bayes-1",
+              "question": "A disease is very rare and a test is fairly accurate. Why can most positive results still be false?",
+              "options": [
+                "The test ignores ill people",
+                "Positive results are always random",
+                "Healthy people vastly outnumber ill people",
+                "Bayes' theorem needs equal groups"
+              ],
+              "answer": 2,
+              "explanation": "A small error rate over many healthy people can outnumber the few true cases."
+            },
+            {
+              "id": "bayes-2",
+              "question": "Complete the chance of having the condition after a positive test.",
+              "options": [
+                "prior * sens + (1 - prior) * spec",
+                "sens + (1 - spec)",
+                "prior * sens + (1 - prior) * (1 - spec)",
+                "prior + (1 - prior) * (1 - spec)"
+              ],
+              "answer": 2,
+              "explanation": "The divisor is the total chance of a positive result: true positives plus false positives. Specificity is the chance of a correct negative, so false positives use 1 - spec.",
+              "code": "def posterior(prior, sens, spec):\n    # sens = P(positive | ill), spec = P(negative | healthy)\n    return prior * sens / (\n        ____\n    )",
+              "level": "medium",
+              "kind": "complete"
+            }
+          ]
+        },
+        {
+          "id": "expected-value",
+          "name": "Expected value",
+          "difficulty": "easy",
+          "explanation": "The expected value is the average outcome weighted by probability. It describes the long run and may not be a value that can actually occur.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Expected value",
+              "url": "https://en.wikipedia.org/wiki/Expected_value",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "normal-distribution",
+          "name": "Normal distribution",
+          "difficulty": "easy",
+          "explanation": "The normal distribution is a symmetric bell curve set by its mean and standard deviation. About 68% of its values lie within one standard deviation of the mean.",
+          "prerequisites": [
+            "variance"
+          ],
+          "sources": [
+            {
+              "title": "Normal distribution",
+              "url": "https://en.wikipedia.org/wiki/Normal_distribution",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Descriptive statistics",
+      "concepts": [
+        {
+          "id": "variance",
+          "name": "Variance",
+          "difficulty": "easy",
+          "explanation": "Variance is the average squared distance from the mean. Estimating it from a sample usually divides by n minus 1, because the sample mean is itself fitted to the data.",
+          "prerequisites": [
+            "expected-value"
+          ],
+          "sources": [
+            {
+              "title": "Variance",
+              "url": "https://en.wikipedia.org/wiki/Variance",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "variance-1",
+              "question": "Every value in a dataset is doubled. What happens to the variance?",
+              "options": [
+                "It doubles",
+                "It stays the same",
+                "It becomes four times larger",
+                "It halves"
+              ],
+              "answer": 2,
+              "explanation": "Variance uses squared distances, and doubling a distance multiplies its square by four."
+            },
+            {
+              "id": "variance-2",
+              "question": "What does this code print?",
+              "options": [
+                "1.67 1.25",
+                "1.25 1.25",
+                "1.25 1.67",
+                "1.67 1.67"
+              ],
+              "answer": 2,
+              "explanation": "NumPy divides by n by default. Setting ddof=1 divides by n - 1, the usual choice for estimating from a sample.",
+              "code": "import numpy as np\n\nx = np.array([1, 2, 3, 4])\nprint(round(float(np.var(x)), 2), round(float(np.var(x, ddof=1)), 2))",
+              "level": "medium",
+              "kind": "output"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inference",
+      "concepts": [
+        {
+          "id": "clt",
+          "name": "Central limit theorem",
+          "difficulty": "medium",
+          "explanation": "The central limit theorem says that averages of many independent values become approximately normal, even if the original data are not. It needs finite variance and enough samples.",
+          "prerequisites": [
+            "normal-distribution"
+          ],
+          "sources": [
+            {
+              "title": "Central limit theorem",
+              "url": "https://en.wikipedia.org/wiki/Central_limit_theorem",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "confidence-interval",
+          "name": "Confidence intervals",
+          "difficulty": "medium",
+          "explanation": "A 95% confidence interval comes from a method that captures the true value in 95% of repeated studies. It is not a 95% probability statement about one finished interval.",
+          "prerequisites": [
+            "clt"
+          ],
+          "sources": [
+            {
+              "title": "Confidence interval",
+              "url": "https://en.wikipedia.org/wiki/Confidence_interval",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "confidence-interval-1",
+              "question": "What does the 95% in a 95% confidence interval describe?",
+              "options": [
+                "How often the method captures the true value over repeated studies",
+                "The chance that this finished interval is correct",
+                "The share of data inside the interval",
+                "The chance that the result is important"
+              ],
+              "answer": 0,
+              "explanation": "The confidence level belongs to the procedure, not to one computed interval."
+            },
+            {
+              "id": "confidence-interval-2",
+              "question": "Everything else being equal, what does a larger sample do to a confidence interval for a mean?",
+              "options": [
+                "Makes it wider",
+                "Makes it narrower",
+                "Leaves it unchanged",
+                "Moves it towards zero"
+              ],
+              "answer": 1,
+              "explanation": "The standard error falls as the sample grows."
+            }
+          ]
+        },
+        {
+          "id": "hypothesis-testing",
+          "name": "Hypothesis testing",
+          "difficulty": "medium",
+          "explanation": "A hypothesis test asks whether data would be surprising if a default assumption were true. Failing to reject that assumption is not proof that it holds.",
+          "prerequisites": [
+            "normal-distribution"
+          ],
+          "sources": [
+            {
+              "title": "Statistical hypothesis test",
+              "url": "https://en.wikipedia.org/wiki/Statistical_hypothesis_test",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "statistical-power",
+          "name": "Statistical power",
+          "difficulty": "hard",
+          "explanation": "Power is the chance that a test detects a real effect of a given size. Small samples and noisy measurements lower it.",
+          "prerequisites": [
+            "hypothesis-testing"
+          ],
+          "sources": [
+            {
+              "title": "Power of a test",
+              "url": "https://en.wikipedia.org/wiki/Power_of_a_test",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Causality",
+      "concepts": [
+        {
+          "id": "simpsons-paradox",
+          "name": "Simpson's paradox",
+          "difficulty": "hard",
+          "explanation": "A trend seen in every group can disappear or reverse when the groups are combined. It usually signals that group sizes or a third variable are distorting the comparison.",
+          "prerequisites": [
+            "conditional-probability"
+          ],
+          "sources": [
+            {
+              "title": "Simpson's paradox",
+              "url": "https://en.wikipedia.org/wiki/Simpson's_paradox",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "simpsons-paradox-1",
+              "question": "Treatment A does better in both mild and severe cases but worse overall. What could explain this?",
+              "options": [
+                "The groups are the same size",
+                "A was tested twice",
+                "A was given to more severe cases",
+                "Percentages cannot be compared"
+              ],
+              "answer": 2,
+              "explanation": "If A treats harder cases more often, its overall average is dragged down."
+            },
+            {
+              "id": "simpsons-paradox-2",
+              "question": "What is a sensible first step when a combined trend looks surprising?",
+              "options": [
+                "Delete the smaller group",
+                "Report only the total",
+                "Compare the trend within relevant groups",
+                "Increase the number of decimals"
+              ],
+              "answer": 2,
+              "explanation": "Looking inside groups can reveal a third variable. Which view answers the question depends on the cause."
+            }
+          ]
+        },
+        {
+          "id": "correlation-causation",
+          "name": "Correlation and causation",
+          "difficulty": "easy",
+          "explanation": "Two things can move together without one causing the other. A shared cause, reversed cause or chance can produce the same pattern.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Correlation does not imply causation",
+              "url": "https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    }
+  ]
+}

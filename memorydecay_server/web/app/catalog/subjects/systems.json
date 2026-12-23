@@ -1,0 +1,297 @@
+{
+  "id": "systems",
+  "name": "Computer Systems",
+  "description": "Operating systems, networks and distributed software.",
+  "topics": [
+    {
+      "name": "Operating systems",
+      "concepts": [
+        {
+          "id": "threads",
+          "name": "Processes and threads",
+          "difficulty": "easy",
+          "explanation": "A process has its own memory, while threads inside a process share it. Sharing makes communication fast but creates a need for coordination.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Thread (computing)",
+              "url": "https://en.wikipedia.org/wiki/Thread_(computing)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "race-condition",
+          "name": "Race conditions",
+          "difficulty": "medium",
+          "explanation": "A race condition occurs when the result depends on the timing of operations that overlap. Even adding one to a counter can lose updates, because it reads, changes and writes.",
+          "prerequisites": [
+            "threads"
+          ],
+          "sources": [
+            {
+              "title": "Race condition",
+              "url": "https://en.wikipedia.org/wiki/Race_condition",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "deadlock",
+          "name": "Deadlock",
+          "difficulty": "medium",
+          "explanation": "In a deadlock, each task waits for something another one holds, so none can continue. Always taking locks in the same order prevents a common cause.",
+          "prerequisites": [
+            "race-condition"
+          ],
+          "sources": [
+            {
+              "title": "Deadlock (computer science)",
+              "url": "https://en.wikipedia.org/wiki/Deadlock_(computer_science)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "deadlock-1",
+              "question": "Two threads each need locks A and B. Which habit prevents them from deadlocking?",
+              "options": [
+                "Each takes a different lock first",
+                "Both hold their locks longer",
+                "Both always take A before B",
+                "Both retry without releasing"
+              ],
+              "answer": 2,
+              "explanation": "A shared order means the threads cannot wait for each other in a circle."
+            },
+            {
+              "id": "deadlock-2",
+              "question": "Which situation is a deadlock?",
+              "options": [
+                "One task finishes later than another",
+                "Two tasks read the same file",
+                "Two tasks each wait for a lock that the other holds",
+                "A task runs out of memory"
+              ],
+              "answer": 2,
+              "explanation": "Neither task can continue until the other does, so both wait forever."
+            }
+          ]
+        },
+        {
+          "id": "virtual-memory",
+          "name": "Virtual memory",
+          "difficulty": "hard",
+          "explanation": "Virtual memory gives each process its own address space, which the system maps to physical memory in pages. Accessing a page that is not loaded causes a page fault.",
+          "prerequisites": [
+            "threads"
+          ],
+          "sources": [
+            {
+              "title": "Virtual memory",
+              "url": "https://en.wikipedia.org/wiki/Virtual_memory",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Performance",
+      "concepts": [
+        {
+          "id": "cache-policy",
+          "name": "Cache replacement",
+          "difficulty": "hard",
+          "explanation": "A full cache must choose what to remove. Least recently used removes the item untouched for longest, which works well when recent items are likely to be needed again.",
+          "prerequisites": [
+            "hash-table"
+          ],
+          "sources": [
+            {
+              "title": "Cache replacement policies",
+              "url": "https://en.wikipedia.org/wiki/Cache_replacement_policies",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "cache-policy-1",
+              "question": "When does a least recently used cache perform badly?",
+              "options": [
+                "When a few items are used repeatedly",
+                "When it is never full",
+                "When every request is for the same item",
+                "When looping over slightly more items than it can hold"
+              ],
+              "answer": 3,
+              "explanation": "Each item is removed just before it is needed again, so almost every request misses."
+            },
+            {
+              "id": "cache-policy-2",
+              "question": "What does this code print?",
+              "options": [
+                "['b', 'c'] 1",
+                "['c', 'a'] None",
+                "['a', 'b'] None",
+                "['a', 'c'] None"
+              ],
+              "answer": 3,
+              "explanation": "Reading a makes it the most recent item, so adding c removes b. Only then is b looked up, and it is gone.",
+              "code": "from collections import OrderedDict\n\nclass LRU:\n    def __init__(self, size):\n        self.size, self.data = size, OrderedDict()\n    def get(self, key):\n        if key not in self.data:\n            return None\n        self.data.move_to_end(key)\n        return self.data[key]\n    def put(self, key, value):\n        self.data[key] = value\n        self.data.move_to_end(key)\n        if len(self.data) > self.size:\n            self.data.popitem(last=False)\n\ncache = LRU(2)\ncache.put('a', 1)\ncache.put('b', 2)\ncache.get('a')\ncache.put('c', 3)\nprint(list(cache.data), cache.get('b'))",
+              "level": "hard",
+              "kind": "output"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Computer arithmetic",
+      "concepts": [
+        {
+          "id": "floating-point",
+          "name": "Floating-point arithmetic",
+          "difficulty": "medium",
+          "explanation": "Floating-point numbers store a limited number of binary digits, so values such as 0.1 are only approximated. Compare results with a tolerance instead of testing exact equality.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Floating-point arithmetic",
+              "url": "https://en.wikipedia.org/wiki/Floating-point_arithmetic",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "floating-point-1",
+              "question": "How should you compare two calculated decimal values?",
+              "options": [
+                "Check that they differ by less than a tolerance",
+                "Use == directly",
+                "Convert both to text",
+                "Round both down to whole numbers"
+              ],
+              "answer": 0,
+              "explanation": "Tiny rounding errors make exact equality unreliable. math.isclose does this in Python."
+            },
+            {
+              "id": "floating-point-2",
+              "question": "What does this code print?",
+              "options": [
+                "True True True",
+                "False True False",
+                "False False True",
+                "False True True"
+              ],
+              "answer": 3,
+              "explanation": "0.1 and 0.2 are not exact in binary, but 0.5 and 0.25 are. A 32-bit float has 24 bits of precision, so adding 1 to 2^24 is lost.",
+              "code": "import numpy as np\n\nbig = np.float32(2 ** 24)\nprint(0.1 + 0.2 == 0.3,\n      0.5 + 0.25 == 0.75,\n      bool(big + np.float32(1) == big))",
+              "level": "hard",
+              "kind": "output"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Networking",
+      "concepts": [
+        {
+          "id": "tcp",
+          "name": "TCP",
+          "difficulty": "medium",
+          "explanation": "TCP delivers a stream of bytes in order and resends what gets lost. Its set-up and ordering add delay that some real-time applications avoid.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Transmission Control Protocol",
+              "url": "https://en.wikipedia.org/wiki/Transmission_Control_Protocol",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "http",
+          "name": "HTTP",
+          "difficulty": "easy",
+          "explanation": "HTTP is the request and response protocol of the web. Each request stands alone, so applications use cookies or tokens to recognise returning users.",
+          "prerequisites": [
+            "tcp"
+          ],
+          "sources": [
+            {
+              "title": "HTTP",
+              "url": "https://en.wikipedia.org/wiki/HTTP",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Security",
+      "concepts": [
+        {
+          "id": "public-key",
+          "name": "Public-key cryptography",
+          "difficulty": "medium",
+          "explanation": "Public-key cryptography uses a pair of keys: one can be shared and the other stays secret. It allows secure messages and signatures without first agreeing on a shared secret.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Public-key cryptography",
+              "url": "https://en.wikipedia.org/wiki/Public-key_cryptography",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Distributed systems",
+      "concepts": [
+        {
+          "id": "cap-theorem",
+          "name": "CAP theorem",
+          "difficulty": "hard",
+          "explanation": "When a network failure splits a distributed system, it must choose between always answering and always giving consistent data. The choice applies during the split, not all the time.",
+          "prerequisites": [
+            "tcp"
+          ],
+          "sources": [
+            {
+              "title": "CAP theorem",
+              "url": "https://en.wikipedia.org/wiki/CAP_theorem",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "idempotence",
+          "name": "Idempotence",
+          "difficulty": "medium",
+          "explanation": "An idempotent operation has the same effect whether it runs once or several times. That makes it safe to retry when a network reply goes missing.",
+          "prerequisites": [
+            "http"
+          ],
+          "sources": [
+            {
+              "title": "Idempotence",
+              "url": "https://en.wikipedia.org/wiki/Idempotence",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    }
+  ]
+}

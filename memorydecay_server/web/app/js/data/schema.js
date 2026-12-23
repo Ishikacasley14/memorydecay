@@ -6,7 +6,7 @@ import { MODEL } from '../core/config.js';
 import { clampHalfLife } from '../core/memory.js';
 
 export const SCHEMA_VERSION = 1;
-export const LIMITS = Object.freeze({ name: 80, note: 300, question: 300, option: 160, explanation: 500 });
+export const LIMITS = Object.freeze({ name: 80, note: 300, question: 300, option: 160, explanation: 500, code: 2000, url: 600, id: 300, bookmarks: 1000 });
 
 export class ValidationError extends Error {
   constructor(field, message) {
@@ -28,6 +28,7 @@ export function emptyState() {
     concepts: [],
     flashcards: [],
     attempts: [],
+    bookmarks: [], // [{ id, name, at }]: only links into the catalog, never a copy of it
   };
 }
 
@@ -47,7 +48,26 @@ export function cleanHalfLife(value) {
   return h;
 }
 
-export function cleanCard({ question, options, correctIndex, explanation }) {
+/** Where a concept came from. Only web links are allowed, never javascript: ones. */
+export function cleanSource(source) {
+  if (source === null || source === undefined) return null;
+  const url = cleanText(source.url, 'source', { max: LIMITS.url, label: 'Source link' });
+  if (!/^https:\/\/[^\s]+$/.test(url)) throw new ValidationError('source', 'The source link must start with https://.');
+  return { title: cleanText(source.title, 'source', { max: LIMITS.id, label: 'Source title' }), url };
+}
+
+const cleanBookmark = (b) => ({
+  id: cleanText(b.id, 'id', { max: LIMITS.id }), name: cleanText(b.name, 'name', { max: LIMITS.id }), at: b.at,
+});
+
+/** A question may include code. Its indentation matters, so only the end is trimmed. */
+function cleanCode(code) {
+  const text = typeof code === 'string' ? code.replace(/\s+$/, '') : '';
+  if (text.length > LIMITS.code) throw new ValidationError('code', `Code must be ${LIMITS.code} characters or fewer.`);
+  return text;
+}
+
+export function cleanCard({ question, options, correctIndex, explanation, code, origin }) {
   const q = cleanText(question, 'question', { max: LIMITS.question, label: 'Question' });
   if (!Array.isArray(options)) throw new ValidationError('options', 'Add at least two answer choices.');
   // Drop blank choices while keeping track of which one is correct.
@@ -67,6 +87,8 @@ export function cleanCard({ question, options, correctIndex, explanation }) {
     options: kept.map((o) => o.text),
     correctIndex: correct,
     explanation: cleanText(explanation, 'explanation', { max: LIMITS.explanation, label: 'Explanation' }),
+    ...(cleanCode(code) && { code: cleanCode(code) }),
+    ...(['catalog', 'ai'].includes(origin) && { origin }),
   };
 }
 
@@ -104,6 +126,8 @@ export function repairState(raw, nowMs) {
   const subjectIds = collect('subjects', (s) => ({
     id: s.id, name: cleanText(s.name, 'name', { max: LIMITS.name }), createdAt: time(s.createdAt, nowMs),
   }));
+  // A damaged source link should not cost the learner the whole concept.
+  const sourceOf = (c) => { try { return cleanSource(c.source); } catch { return null; } };
   const conceptIds = collect('concepts', (c) => (!subjectIds.has(c.subjectId) ? null : {
     id: c.id,
     subjectId: c.subjectId,
@@ -112,7 +136,11 @@ export function repairState(raw, nowMs) {
     halfLifeDays: clampHalfLife(c.halfLifeDays),
     lastReviewedAt: time(c.lastReviewedAt, nowMs),
     createdAt: time(c.createdAt, nowMs),
+    ...(isId(c.catalogId) && c.catalogId.length <= LIMITS.id && { catalogId: c.catalogId }),
+    ...(sourceOf(c) && { source: sourceOf(c) }),
   }));
+  collect('bookmarks', (b) => cleanBookmark({ ...b, at: time(b.at, nowMs) }));
+  state.bookmarks.length = Math.min(state.bookmarks.length, LIMITS.bookmarks);
   collect('flashcards', (f) => (!conceptIds.has(f.conceptId) ? null : {
     id: f.id, conceptId: f.conceptId, ...cleanCard(f), createdAt: time(f.createdAt, nowMs),
   }));

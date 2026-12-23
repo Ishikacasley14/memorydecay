@@ -1,0 +1,329 @@
+{
+  "id": "algorithms",
+  "name": "Data Structures and Algorithms",
+  "description": "How to organise data and solve problems efficiently.",
+  "topics": [
+    {
+      "name": "Analysis",
+      "concepts": [
+        {
+          "id": "big-o",
+          "name": "Big O notation",
+          "difficulty": "easy",
+          "explanation": "Big O describes how the cost of an algorithm grows as the input grows. It ignores constant factors, so it compares scaling rather than exact running time.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Big O notation",
+              "url": "https://en.wikipedia.org/wiki/Big_O_notation",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "amortized",
+          "name": "Amortized analysis",
+          "difficulty": "hard",
+          "explanation": "Amortized analysis spreads the cost of a rare expensive step over many cheap ones. Appending to a dynamic array is constant time on average even though an occasional append copies everything.",
+          "prerequisites": [
+            "big-o",
+            "dynamic-array"
+          ],
+          "sources": [
+            {
+              "title": "Amortized analysis",
+              "url": "https://en.wikipedia.org/wiki/Amortized_analysis",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Data structures",
+      "concepts": [
+        {
+          "id": "dynamic-array",
+          "name": "Dynamic arrays",
+          "difficulty": "easy",
+          "explanation": "A dynamic array grows by moving to a larger block of memory when it is full. Reading by index is fast, while inserting near the front is slow because items must shift.",
+          "prerequisites": [
+            "big-o"
+          ],
+          "sources": [
+            {
+              "title": "Dynamic array",
+              "url": "https://en.wikipedia.org/wiki/Dynamic_array",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "hash-table",
+          "name": "Hash tables",
+          "difficulty": "easy",
+          "explanation": "A hash table turns a key into a position, so lookup takes constant time on average. Different keys can land in the same place, and too many of these collisions slow it down.",
+          "prerequisites": [
+            "big-o"
+          ],
+          "sources": [
+            {
+              "title": "Hash table",
+              "url": "https://en.wikipedia.org/wiki/Hash_table",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "heap",
+          "name": "Heaps and priority queues",
+          "difficulty": "medium",
+          "explanation": "A binary heap keeps the smallest or largest item at the top. Adding or removing an item takes logarithmic time, which suits schedulers and top-k problems.",
+          "prerequisites": [
+            "big-o"
+          ],
+          "sources": [
+            {
+              "title": "Heap (data structure)",
+              "url": "https://en.wikipedia.org/wiki/Heap_(data_structure)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "heap-1",
+              "question": "How long does it take to add an item to a binary heap of n items, in the worst case?",
+              "options": [
+                "O(1)",
+                "O(n)",
+                "O(log n)",
+                "O(n log n)"
+              ],
+              "answer": 2,
+              "explanation": "The new item may move up one level at a time, and there are about log n levels."
+            },
+            {
+              "id": "heap-2",
+              "question": "Complete the function so that it returns the k largest values.",
+              "options": [
+                "heap.pop()",
+                "heap.pop(0)",
+                "heapq.heappop(heap)",
+                "heapq.heapify(heap)"
+              ],
+              "answer": 2,
+              "explanation": "The smallest kept value is at the top, and heappop removes it while preserving the heap order. heap.pop(0) removes the same value but breaks that order.",
+              "code": "import heapq\n\ndef top_k(values, k):\n    heap = []\n    for v in values:\n        heapq.heappush(heap, v)\n        if len(heap) > k:\n            ____\n    return sorted(heap, reverse=True)",
+              "level": "medium",
+              "kind": "complete"
+            }
+          ]
+        },
+        {
+          "id": "bst",
+          "name": "Binary search trees",
+          "difficulty": "medium",
+          "explanation": "In a binary search tree, smaller keys are on the left of each node and larger keys on the right. Operations are fast only while the tree stays roughly balanced.",
+          "prerequisites": [
+            "binary-search"
+          ],
+          "sources": [
+            {
+              "title": "Binary search tree",
+              "url": "https://en.wikipedia.org/wiki/Binary_search_tree",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Searching",
+      "concepts": [
+        {
+          "id": "binary-search",
+          "name": "Binary search",
+          "difficulty": "easy",
+          "explanation": "Binary search halves a sorted range at every step. Most mistakes come from the boundaries: each step must shrink the range, or the loop never ends.",
+          "prerequisites": [
+            "big-o"
+          ],
+          "sources": [
+            {
+              "title": "Binary search",
+              "url": "https://en.wikipedia.org/wiki/Binary_search",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "binary-search-1",
+              "question": "What must be true of a list before you binary search it?",
+              "options": [
+                "It is sorted by the search key",
+                "It has no duplicates",
+                "Its length is a power of two",
+                "It contains only numbers"
+              ],
+              "answer": 0,
+              "explanation": "Halving works only if the order tells you which half can be discarded."
+            },
+            {
+              "id": "binary-search-2",
+              "question": "Complete the condition so the function returns the first position where target could be inserted, even with duplicates.",
+              "options": [
+                "a[mid] <= target",
+                "a[mid] > target",
+                "a[mid] != target",
+                "a[mid] < target"
+              ],
+              "answer": 3,
+              "explanation": "Move right only while the middle value is strictly smaller. Using <= would skip past equal values and give the last position instead.",
+              "code": "def lower_bound(a, target):\n    lo, hi = 0, len(a)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if ____:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo",
+              "level": "medium",
+              "kind": "complete"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Graphs",
+      "concepts": [
+        {
+          "id": "graph-traversal",
+          "name": "Breadth-first search",
+          "difficulty": "medium",
+          "explanation": "Breadth-first search explores a graph level by level using a queue. In an unweighted graph, it finds a path with the fewest edges.",
+          "prerequisites": [
+            "big-o"
+          ],
+          "sources": [
+            {
+              "title": "Breadth-first search",
+              "url": "https://en.wikipedia.org/wiki/Breadth-first_search",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "dijkstra",
+          "name": "Dijkstra's algorithm",
+          "difficulty": "hard",
+          "explanation": "Dijkstra's algorithm finds shortest paths by always expanding the closest unfinished node. It relies on edge weights never being negative, because a finished node is not revisited.",
+          "prerequisites": [
+            "graph-traversal",
+            "heap"
+          ],
+          "sources": [
+            {
+              "title": "Dijkstra's algorithm",
+              "url": "https://en.wikipedia.org/wiki/Dijkstra's_algorithm",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "dijkstra-1",
+              "question": "Why can negative edge weights break Dijkstra's algorithm?",
+              "options": [
+                "A finished node might still have a cheaper path",
+                "The queue cannot store negative numbers",
+                "The graph becomes disconnected",
+                "Every path becomes the same length"
+              ],
+              "answer": 0,
+              "explanation": "The algorithm treats the closest unfinished node as final, which negative edges can disprove."
+            },
+            {
+              "id": "dijkstra-2",
+              "question": "Which condition skips outdated heap entries without skipping any useful work?",
+              "options": [
+                "d >= dist[u]",
+                "d > dist[u]",
+                "d < dist[u]",
+                "d == dist[u]"
+              ],
+              "answer": 1,
+              "explanation": "An entry is outdated when a shorter distance was recorded after it was pushed. Using >= would also skip the valid entry, including the start node.",
+              "code": "import heapq\n\ndef dijkstra(graph, start):\n    dist = {start: 0}\n    heap = [(0, start)]\n    expanded = 0\n    while heap:\n        d, u = heapq.heappop(heap)\n        if ____:\n            continue\n        expanded += 1\n        for v, w in graph[u]:\n            new = d + w\n            if new < dist.get(v, float('inf')):\n                dist[v] = new\n                heapq.heappush(heap, (new, v))\n    return dist, expanded",
+              "level": "hard",
+              "kind": "complete"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Techniques",
+      "concepts": [
+        {
+          "id": "dynamic-programming",
+          "name": "Dynamic programming",
+          "difficulty": "hard",
+          "explanation": "Dynamic programming solves overlapping subproblems once and reuses the answers. The hard part is choosing a state that holds just enough information to build the next answer.",
+          "prerequisites": [
+            "recursion"
+          ],
+          "sources": [
+            {
+              "title": "Dynamic programming",
+              "url": "https://en.wikipedia.org/wiki/Dynamic_programming",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "dynamic-programming-1",
+              "question": "When does dynamic programming help?",
+              "options": [
+                "When the same subproblems appear repeatedly",
+                "When the input is already sorted",
+                "When subproblems never overlap",
+                "When the answer is always a single number"
+              ],
+              "answer": 0,
+              "explanation": "Saving answers only pays off if they are needed again."
+            },
+            {
+              "id": "dynamic-programming-2",
+              "question": "What does this code print?",
+              "options": [
+                "5 3",
+                "3 3",
+                "5 5",
+                "3 5"
+              ],
+              "answer": 3,
+              "explanation": "With coins outside, 1+1+2 and 2+1+1 count once, giving 3 combinations. With amounts outside, order matters, giving 5 sequences.",
+              "code": "def coins_outside(coins, total):\n    ways = [1] + [0] * total\n    for c in coins:\n        for t in range(c, total + 1):\n            ways[t] += ways[t - c]\n    return ways[total]\n\ndef amounts_outside(coins, total):\n    ways = [1] + [0] * total\n    for t in range(1, total + 1):\n        for c in coins:\n            if c <= t:\n                ways[t] += ways[t - c]\n    return ways[total]\n\nprint(coins_outside([1, 2], 4), amounts_outside([1, 2], 4))",
+              "level": "hard",
+              "kind": "output"
+            }
+          ]
+        },
+        {
+          "id": "recursion",
+          "name": "Recursion",
+          "difficulty": "easy",
+          "explanation": "A recursive function solves a problem by calling itself on smaller versions of it. It needs a base case that stops the calls.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Recursion (computer science)",
+              "url": "https://en.wikipedia.org/wiki/Recursion_(computer_science)",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    }
+  ]
+}

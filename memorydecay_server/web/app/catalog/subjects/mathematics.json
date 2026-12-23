@@ -1,0 +1,259 @@
+{
+  "id": "mathematics",
+  "name": "Mathematics for ML",
+  "description": "The linear algebra, calculus and optimisation behind models.",
+  "topics": [
+    {
+      "name": "Linear algebra",
+      "concepts": [
+        {
+          "id": "matrix-multiplication",
+          "name": "Matrix multiplication",
+          "difficulty": "easy",
+          "explanation": "Each entry of a matrix product is the dot product of a row from the first matrix and a column from the second. The inner dimensions must match, and order matters.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Matrix multiplication",
+              "url": "https://en.wikipedia.org/wiki/Matrix_multiplication",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "dot-product",
+          "name": "Dot product",
+          "difficulty": "easy",
+          "explanation": "The dot product multiplies matching entries of two vectors and adds the results. It is large when the vectors point the same way and zero when they are perpendicular.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Dot product",
+              "url": "https://en.wikipedia.org/wiki/Dot_product",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "cosine-similarity",
+          "name": "Cosine similarity",
+          "difficulty": "easy",
+          "explanation": "Cosine similarity is the dot product of two vectors divided by their lengths. It compares direction only, so scaling a vector by a positive number changes nothing.",
+          "prerequisites": [
+            "dot-product"
+          ],
+          "sources": [
+            {
+              "title": "Cosine similarity",
+              "url": "https://en.wikipedia.org/wiki/Cosine_similarity",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "cosine-similarity-1",
+              "question": "A vector is multiplied by 3. What happens to its cosine similarity with another vector?",
+              "options": [
+                "It stays the same",
+                "It triples",
+                "It is divided by 3",
+                "It becomes 1"
+              ],
+              "answer": 0,
+              "explanation": "The vector's length appears in both the dot product and the divisor, so it cancels."
+            },
+            {
+              "id": "cosine-similarity-2",
+              "question": "A has shape (n, d) and B has shape (m, d). Which expression completes the (n, m) matrix of cosine similarities?",
+              "options": [
+                "np.linalg.norm(A, axis=1) * np.linalg.norm(B, axis=1)",
+                "np.linalg.norm(A, axis=1)[:, None] * np.linalg.norm(B, axis=1)",
+                "np.linalg.norm(A) * np.linalg.norm(B)",
+                "np.linalg.norm(A, axis=0)[:, None] * np.linalg.norm(B, axis=0)"
+              ],
+              "answer": 1,
+              "explanation": "Each row needs its own length. The extra axis lines up n row lengths against m column lengths to form an (n, m) divisor.",
+              "code": "import numpy as np\n\ndef cosine_matrix(A, B):\n    return (A @ B.T) / (\n        ____\n    )",
+              "level": "hard",
+              "kind": "complete"
+            }
+          ]
+        },
+        {
+          "id": "eigenvectors",
+          "name": "Eigenvalues and eigenvectors",
+          "difficulty": "medium",
+          "explanation": "An eigenvector keeps its direction when a matrix is applied to it. Its eigenvalue says how much it is stretched, shrunk or flipped.",
+          "prerequisites": [
+            "matrix-multiplication"
+          ],
+          "sources": [
+            {
+              "title": "Eigenvalues and eigenvectors",
+              "url": "https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "svd",
+          "name": "Singular value decomposition",
+          "difficulty": "hard",
+          "explanation": "SVD splits any matrix into a rotation, a scaling and another rotation. Keeping only the largest scaling factors gives the best low-rank approximation in the least-squares sense.",
+          "prerequisites": [
+            "eigenvectors"
+          ],
+          "sources": [
+            {
+              "title": "Singular value decomposition",
+              "url": "https://en.wikipedia.org/wiki/Singular_value_decomposition",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "broadcasting",
+          "name": "Array programming and broadcasting",
+          "difficulty": "medium",
+          "explanation": "Array libraries apply operations to whole arrays at once. Broadcasting stretches dimensions of size one to match, which is convenient but can hide shape mistakes.",
+          "prerequisites": [
+            "matrix-multiplication"
+          ],
+          "sources": [
+            {
+              "title": "Array programming",
+              "url": "https://en.wikipedia.org/wiki/Array_programming",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": [
+            {
+              "id": "broadcasting-1",
+              "question": "Which shape results from adding arrays of shape (4, 1) and (3,)?",
+              "options": [
+                "(4, 1)",
+                "(3, 4)",
+                "(4, 3)",
+                "An error"
+              ],
+              "answer": 2,
+              "explanation": "The second shape is treated as (1, 3), then both size-one dimensions stretch."
+            },
+            {
+              "id": "broadcasting-2",
+              "question": "The predictions are perfect. What loss does this code print?",
+              "options": [
+                "1.333",
+                "0.0",
+                "4.0",
+                "0.667"
+              ],
+              "answer": 0,
+              "explanation": "Shapes (3, 1) and (3,) broadcast to (3, 3), so every prediction is compared with every target. Match the shapes before subtracting.",
+              "code": "import numpy as np\n\ntarget = np.array([0.0, 1.0, 2.0])\npred = np.array([[0.0], [1.0], [2.0]])\nloss = ((pred - target) ** 2).mean()\nprint(round(float(loss), 3))",
+              "level": "hard",
+              "kind": "output"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Calculus",
+      "concepts": [
+        {
+          "id": "derivative",
+          "name": "Derivatives",
+          "difficulty": "easy",
+          "explanation": "A derivative measures how quickly an output changes as an input changes. Its sign tells you which direction increases the function.",
+          "prerequisites": [],
+          "sources": [
+            {
+              "title": "Derivative",
+              "url": "https://en.wikipedia.org/wiki/Derivative",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "chain-rule",
+          "name": "Chain rule",
+          "difficulty": "medium",
+          "explanation": "The chain rule gives the derivative of nested functions by multiplying the derivatives of each step. Backpropagation is this rule applied through a network.",
+          "prerequisites": [
+            "derivative"
+          ],
+          "sources": [
+            {
+              "title": "Chain rule",
+              "url": "https://en.wikipedia.org/wiki/Chain_rule",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "gradient",
+          "name": "Gradients",
+          "difficulty": "medium",
+          "explanation": "The gradient collects the partial derivatives of a function with many inputs. It points in the direction of steepest increase, so minimising means moving the opposite way.",
+          "prerequisites": [
+            "derivative"
+          ],
+          "sources": [
+            {
+              "title": "Gradient",
+              "url": "https://en.wikipedia.org/wiki/Gradient",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    },
+    {
+      "name": "Optimisation",
+      "concepts": [
+        {
+          "id": "convexity",
+          "name": "Convex functions",
+          "difficulty": "medium",
+          "explanation": "On a convex function, the line between any two points never falls below the curve. Every local minimum is therefore also a global minimum.",
+          "prerequisites": [
+            "derivative"
+          ],
+          "sources": [
+            {
+              "title": "Convex function",
+              "url": "https://en.wikipedia.org/wiki/Convex_function",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        },
+        {
+          "id": "lagrange",
+          "name": "Lagrange multipliers",
+          "difficulty": "hard",
+          "explanation": "Lagrange multipliers turn a constrained optimisation problem into one without explicit constraints. At a solution, the gradients of the objective and the constraint are parallel.",
+          "prerequisites": [
+            "gradient"
+          ],
+          "sources": [
+            {
+              "title": "Lagrange multiplier",
+              "url": "https://en.wikipedia.org/wiki/Lagrange_multiplier",
+              "site": "Wikipedia"
+            }
+          ],
+          "quiz": []
+        }
+      ]
+    }
+  ]
+}

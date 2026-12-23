@@ -5,10 +5,11 @@ import { DAY_MS } from '../core/config.js';
 import { createClock } from '../core/clock.js';
 import { recallAt, applyReview } from '../core/memory.js';
 import {
-  emptyState, newId, cleanText, cleanCard, cleanHalfLife, LIMITS, ValidationError,
+  emptyState, newId, cleanText, cleanCard, cleanHalfLife, cleanSource, LIMITS, ValidationError,
 } from './schema.js';
 import { createStorage, KEYS } from './storage.js';
 import { sampleState } from './samples.js';
+import { findInLibrary } from '../core/catalog.js';
 
 export function createStore({ area, source = Date.now } = {}) {
   const storage = createStorage(area);
@@ -130,6 +131,48 @@ export function createStore({ area, source = Date.now } = {}) {
       });
     },
 
+    // ---- topics from Explore
+    /**
+     * Copy a catalog or Wikipedia topic into this learner's library, as studied
+     * just now. Everything is saved in one step, so it can't be half added.
+     * Adding the same topic again returns the concept that is already there.
+     */
+    addTopic({ catalogId, name, subjectName, note = '', source = null, cards = [] }) {
+      const existing = findInLibrary(state, { id: catalogId, name });
+      if (existing) return existing;
+      const now = clock.now();
+      const subjectTitle = cleanText(subjectName, 'name', { max: LIMITS.name, label: 'Subject name' });
+      const known = state.subjects.find((x) => x.name.toLowerCase() === subjectTitle.toLowerCase());
+      const subject = known ?? { id: newId(), name: subjectTitle, createdAt: now };
+      const concept = {
+        id: newId(),
+        subjectId: subject.id,
+        name: cleanText(name, 'name', { max: LIMITS.name, label: 'Concept name' }),
+        note: cleanText(note, 'note', { max: LIMITS.note, required: false, label: 'Note' }),
+        halfLifeDays: state.settings.initialHalfLifeDays,
+        lastReviewedAt: now,
+        createdAt: now,
+        catalogId: cleanText(catalogId, 'id', { max: LIMITS.id }),
+        ...(source && { source: cleanSource(source) }),
+      };
+      const flashcards = cards.map((c) => ({ id: newId(), conceptId: concept.id, ...cleanCard(c), createdAt: now }));
+      commit({
+        subjects: known ? state.subjects : [...state.subjects, subject],
+        concepts: [...state.concepts, concept],
+        flashcards: [...state.flashcards, ...flashcards],
+      });
+      return concept;
+    },
+    toggleBookmark(id, name) {
+      const saved = state.bookmarks.some((b) => b.id === id);
+      if (!saved && state.bookmarks.length >= LIMITS.bookmarks) {
+        throw new ValidationError('id', `You can keep up to ${LIMITS.bookmarks} bookmarks.`);
+      }
+      commit({
+        bookmarks: saved ? state.bookmarks.filter((b) => b.id !== id) : [...state.bookmarks, { id, name, at: clock.now() }],
+      });
+    },
+
     // ---- flashcards
     addCard(conceptId, input) {
       find('concepts', conceptId);
@@ -138,8 +181,9 @@ export function createStore({ area, source = Date.now } = {}) {
       return card;
     },
     updateCard(id, input) {
-      find('flashcards', id);
-      commit({ flashcards: replace('flashcards', id, cleanCard(input)) });
+      const { code, origin, ...kept } = find('flashcards', id);
+      const next = { ...kept, ...cleanCard({ origin, ...input }) };
+      commit({ flashcards: state.flashcards.map((f) => (f.id === id ? next : f)) });
     },
     deleteCard(id) { commit({ flashcards: state.flashcards.filter((f) => f.id !== id) }); },
 
