@@ -8,10 +8,10 @@ Run on 23 December 2026 on Linux, with Node.js 22, Chromium (Playwright 1.63), D
 | End-to-end, against the local Serverpod server | **28 of 28 passed** (14 journeys, each on desktop 1280 × 800 and mobile 390 × 844) |
 | `dart analyze` | No issues found |
 | Coding questions (`tests/catalog/verify_code.py`) | **32 of 32 correct**, and every wrong option of the fill-in questions fails its check |
-| End-to-end before Explore was added, on Windows, local Serverpod server, Chrome | **24 of 24 passed** |
-| End-to-end before Explore was added, live site, Chrome | **24 of 24 passed** on the second run; 21 of 24 on the first |
+| End-to-end on Windows, local Serverpod server, Chrome | **28 of 28 passed** |
+| End-to-end, live site, Chrome, after publishing Explore | **28 of 28 passed** |
 
-**About the first live run.** Straight after publishing, three checks stopped because the page took more than 10 seconds to load, so they never reached the app. The likely cause is that the Starter plan puts an idle server to sleep. The tests now allow 40 seconds for a page to load.
+**About the first live run, before Explore was added.** Straight after publishing, three checks stopped because the page took more than 10 seconds to load, so they never reached the app. The likely cause is that the Starter plan puts an idle server to sleep. The tests now allow 40 seconds for a page to load.
 
 **About the earlier Windows runs.** Before the local Serverpod run, six browser runs gave 24 of 24 three times and 23 of 24 three times. The failing check counted chart dots before the chart was drawn. That was a mistake in the test and is fixed; the next five runs all passed.
 
@@ -42,12 +42,13 @@ One detail about the server test: the test machine has no IPv6, and Serverpod li
 
 ## Live checks
 
-Run once on 23 December 2026 in Chrome on Windows, with nothing mocked.
+Run on 23 December 2026 in Chrome on Windows, with nothing mocked.
 
 - **Source links:** 109 different Wikipedia articles were checked for the 110 concepts. One no longer existed ("C3 linearization") and now points to "Multiple inheritance". The others exist. A few are broader than the concept that links to them, such as "Stochastic gradient descent" for Adam.
 - **Discovery:** searching "simulated annealing" returned 7 articles, and the first opened with its introduction and licence. Adding it showed 100% estimated recall and a next review in 2.1 days.
 - **Being polite:** 5 requests in total, all successful, never two at once. Reopening the topic after a reload sent none.
-- **Not every article has related topics.** Wikidata listed none of the three relations used at that time for "Simulated annealing". Three more relations were added afterwards and have only been tested with stand-in answers.
+- **Not every article has related topics.** Wikidata listed none of the three relations used at that time for "Simulated annealing". Three more relations were added afterwards, and the article now shows "Example of: Metaheuristic".
+- **Live site:** real Wikipedia search, adding a topic and the cache all worked after publishing: 7 requests, all successful, no console errors.
 - **AI prompt:** the prompt for Softmax contained the article's introduction. No AI assistant's real reply has been tested.
 
 ## Unit tests
