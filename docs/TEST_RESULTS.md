@@ -5,7 +5,7 @@ Run on 23 December 2026 on Linux, with Node.js 22, Chromium (Playwright 1.63), D
 | Suite | Result |
 | --- | --- |
 | Unit tests | **38 of 38 passed** |
-| End-to-end, against the local Serverpod server | **22 of 22 passed** (11 journeys, each on desktop 1280 × 800 and mobile 390 × 844) |
+| End-to-end, against the local Serverpod server | **24 of 24 passed** (12 journeys, each on desktop 1280 × 800 and mobile 390 × 844) |
 | `dart analyze` | No issues found |
 
 ## Acceptance criteria
@@ -85,6 +85,7 @@ PASS  desktop  corrupted saved data is recovered with a clear message
 PASS  desktop  dashboard ranks sample concepts weakest first and explains why
 PASS  desktop  deleting all data gives a usable empty app
 PASS  desktop  demo mode: 84% versus 50%, time travel, reset, and real data untouched
+PASS  desktop  guided tour: both outcomes, start to finish, real data untouched
 PASS  desktop  library: add, edit and delete a subject, concept and flashcard
 PASS  desktop  no page scrolls sideways, from 320 px to 1440 px wide
 PASS  desktop  the quiz works with the keyboard alone
@@ -96,6 +97,7 @@ PASS  mobile   corrupted saved data is recovered with a clear message
 PASS  mobile   dashboard ranks sample concepts weakest first and explains why
 PASS  mobile   deleting all data gives a usable empty app
 PASS  mobile   demo mode: 84% versus 50%, time travel, reset, and real data untouched
+PASS  mobile   guided tour: both outcomes, start to finish, real data untouched
 PASS  mobile   library: add, edit and delete a subject, concept and flashcard
 PASS  mobile   no page scrolls sideways, from 320 px to 1440 px wide
 PASS  mobile   the quiz works with the keyboard alone

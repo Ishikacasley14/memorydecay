@@ -12,6 +12,8 @@
 | 1:12 | Click **P-values** | "Here's the curve: fading, the review, then fading faster. The dashed line is where it asks me to review." |
 | 1:22 | Stay on the chart | "It's a transparent rule, not a trained model, and every answer is saved so that we can train one. MemoryDecay: study what you are about to forget." |
 
+**If a judge opens the link alone:** the dashboard offers **Take the tour**, six steps that tell this same story with their own answer. It disappears once they have answered a question in their own study data, and it is always available in demo mode.
+
 **If a judge wants to try:** let them answer a question and press **+2 days** or **+7 days**. **Reset demo** undoes everything, and real study data is never touched.
 
 **If the internet fails:** run `npm run dev` beforehand and present from http://localhost:5173.

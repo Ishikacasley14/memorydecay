@@ -9,6 +9,7 @@ import { libraryView } from './ui/library.js';
 import { quizView, setQuizRedraw, leaveQuiz, quizIsSaving, resetQuiz } from './ui/quiz.js';
 import { analyticsView } from './ui/analytics.js';
 import { demoBar, enterDemo, setDemoRedraw } from './ui/demo.js';
+import { renderTour, setTourRedraw } from './ui/tour.js';
 
 const ROUTES = { dashboard: 'Dashboard', library: 'Study Library', quiz: 'Quiz', analytics: 'Analytics' };
 
@@ -20,6 +21,7 @@ const store = createStore({ area });
 const main = document.querySelector('main');
 const top = document.querySelector('#top');
 const nav = document.querySelector('nav');
+const tour = document.querySelector('#tour');
 const demoButton = document.querySelector('#demo-button');
 
 function route() {
@@ -62,10 +64,12 @@ function render(moveFocus = false) {
   } else if (focused) {
     document.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   }
+  renderTour(store, tour, name, moveFocus); // last, so its scrolling wins
 }
 
 setQuizRedraw(render);
 setDemoRedraw(render);
+setTourRedraw(render);
 store.subscribe(() => { if (!quizIsSaving()) render(); });
 demoButton.addEventListener('click', () => enterDemo(store));
 window.addEventListener('hashchange', () => render(true));

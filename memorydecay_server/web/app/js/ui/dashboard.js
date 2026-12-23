@@ -4,10 +4,11 @@ import { percent, shortDate, fullDate } from './format.js';
 import { rankConcepts, summarize, explain } from '../core/scheduler.js';
 import { startQuiz } from './quiz.js';
 import { outcomePanel } from './demo.js';
+import { startTour, tourInvite } from './tour.js';
 
 function entryRow(entry, index, { store, subjects, now }) {
   const { concept } = entry;
-  return h('li', { class: 'entry' },
+  return h('li', { class: 'entry', 'data-entry': concept.id },
     h('span', { class: 'entry-rank' }, index + 1),
     h('div', { class: 'entry-main' },
       h('h3', null, h('a', { href: `#/analytics/${encodeURIComponent(concept.id)}` }, concept.name)),
@@ -43,7 +44,9 @@ export function dashboardView(store) {
   const headline = !sum.due ? 'Everything is above the review line'
     : `${sum.due} of ${sum.total} concepts ${sum.due === 1 ? 'needs' : 'need'} a review`;
   return h('div', null,
+    tourInvite(store),
     pageHeader(headline, `${fullDate(now)}${store.clock.isSimulated() ? ' (simulated)' : ''}`,
+      store.mode === 'demo' && h('button', { type: 'button', class: 'button', onclick: () => startTour(store) }, 'Take the tour'),
       quizzable.length > 0 && h('button', { type: 'button', class: 'button primary', onclick: () => startQuiz(store, { scope: 'due', limit: 5 }) },
         `Quiz the weakest ${Math.min(5, quizzable.length)}`)),
     store.mode === 'demo' && outcomePanel(store),

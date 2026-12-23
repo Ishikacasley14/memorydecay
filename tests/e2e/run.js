@@ -224,6 +224,45 @@ const tests = {
     assert.match(await page.locator('h1').innerText(), /5 of 12/);
   },
 
+  async 'guided tour: both outcomes, start to finish, real data untouched'(page) {
+    const real = await read(page);
+    const tour = page.locator('.tour');
+    const inView = (selector) => page.waitForFunction((s) => {
+      const box = document.querySelector(`${s}.tour-target`)?.getBoundingClientRect();
+      return box && box.top >= 0 && box.top < innerHeight / 2;
+    }, selector);
+    const next = (name) => tour.getByRole('button', { name }).click();
+    for (const correct of [false, true]) {
+      await page.getByRole('button', { name: 'Take the tour' }).click();
+      assert.match(await tour.innerText(), /Step 1 of 6[\s\S]*6 of 12/);
+      await inView('.overview');
+      await next('Next');
+      assert.match(await tour.innerText(), /84% two days later[\s\S]*50%/);
+      await next('Ask me the question');
+      await page.locator('.answers.tour-target').waitFor();
+      if (!correct) { // wandering off must not strand the learner
+        await go(page, '#/library');
+        await next('Back to the question');
+      }
+      await answer(page, correct, 'memorydecay.demo.v1');
+      assert.match(await tour.innerText(), correct ? /doubled: 4 days to 8 days/ : /halved: 4 days to 2 days/);
+      await next('Skip ahead 2 days');
+      await inView('.entry');
+      assert.match(await tour.innerText(), correct ? /84%, still above/ : /50% and back in today/);
+      await next('Show me the curve');
+      await inView('.curve');
+      assert.match(await tour.innerText(), correct ? /more slowly/ : /faster/);
+      await next('Finish');
+      assert.equal(await tour.count(), 0);
+      assert.equal(await page.locator('.tour-target').count(), 0);
+      await go(page, '#/dashboard');
+    }
+    await page.getByRole('button', { name: 'Take the tour' }).click();
+    await page.getByRole('button', { name: 'Exit demo' }).click();
+    assert.equal(await tour.count(), 0, 'leaving the demo ends the tour');
+    assert.equal(await read(page), real);
+  },
+
   async 'analytics: curve, hover values, forecast and prediction'(page) {
     await go(page, '#/analytics/gradient-descent');
     assert.match(await page.locator('.curve').innerText(), /Predicted to fall below 70% on/);
