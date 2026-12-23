@@ -26,7 +26,7 @@ Run on 23 December 2026 on Linux, with Node.js 22, Chromium (Playwright 1.63), D
 ## What has not been tested
 
 - The live Serverpod Cloud site, because nothing has been deployed.
-- Windows. The steps in DEPLOY.md follow the official documentation but haven't been run on a Windows computer.
+- The Serverpod server on Windows. The interface was tested there with Node.js 26, Chrome and Edge: all 38 unit tests passed, and six browser runs gave 24 of 24 three times and 23 of 24 three times. The one failing check counted chart dots before the chart had been drawn. That was a mistake in the test, reproduced by delaying the chart, and it is now fixed.
 - Real phones, Safari and Firefox. "Mobile" here means Chromium imitating a phone.
 - Whether the estimates match how people really remember. That needs a study with learners.
 

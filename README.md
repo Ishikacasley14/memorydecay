@@ -51,7 +51,7 @@ npm run dev
 
 Open http://localhost:5173.
 
-**The real server.** Needs Flutter 3.44.4 or later, which includes Dart. [docs/DEPLOY.md](docs/DEPLOY.md) has the Windows setup.
+**The real server.** Needs the [Dart SDK](https://dart.dev/get-dart) 3.12.2 or later. [docs/DEPLOY.md](docs/DEPLOY.md) has the Windows setup.
 
 ```powershell
 dart pub get
@@ -67,7 +67,7 @@ Open http://localhost:8082. Press Ctrl+C to stop it.
 npm test                          # 38 unit tests, nothing to install
 
 npm install                       # once, for the browser tests
-npx playwright install chromium   # once
+$env:BROWSER_CHANNEL = "chrome"  # use the Chrome you already have
 npm run test:e2e                  # 12 user journeys, on desktop and on mobile
 ```
 

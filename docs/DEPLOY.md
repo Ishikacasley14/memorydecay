@@ -1,7 +1,7 @@
 # Deploy to Serverpod Cloud (Windows)
 
 Written from the official Serverpod 4.2 documentation as of 23 December 2026:
-[installation](https://docs.serverpod.dev/installation),
+[Cloud tool setup](https://docs.serverpod.dev/cloud/getting-started/installation),
 [launch](https://docs.serverpod.dev/cloud/getting-started/launch),
 [plans](https://docs.serverpod.dev/cloud/concepts/plans-and-billing).
 
@@ -9,19 +9,28 @@ Written from the official Serverpod 4.2 documentation as of 23 December 2026:
 
 ## 1. Install the tools (once)
 
-1. Install [Git for Windows](https://git-scm.com/download/win) and [Flutter](https://docs.flutter.dev/get-started/install), version 3.44.4 or later. The app doesn't use Flutter, but Serverpod's command-line tool needs it. Dart comes with it.
-2. In PowerShell:
+You need the Dart SDK and the Serverpod Cloud command-line tool. You don't need Flutter: only Serverpod's code generator uses it, and the generated code is already in this project.
+
+1. In PowerShell:
 
    ```powershell
-   flutter --version
-   dart install serverpod_cli
+   winget install --id=Google.DartSDK -e
+   ```
+
+2. Close PowerShell, open it again, then run:
+
+   ```powershell
+   dart --version
+   dart install serverpod_cloud_cli
    [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\Dart\install\bin", "User")
    ```
 
-3. Close PowerShell, open it again and check:
+   Dart must be 3.12.2 or later.
+
+3. Close and reopen PowerShell once more, then check:
 
    ```powershell
-   serverpod version
+   scloud version
    ```
 
 ## 2. Run it on your computer first
@@ -41,7 +50,7 @@ Open http://localhost:8082 and try a quiz. Press Ctrl+C to stop.
 2. Back in PowerShell:
 
    ```powershell
-   serverpod cloud auth login
+   scloud auth login
    ```
 
    Your browser opens so you can approve the sign-in. Never share the token it creates.
@@ -51,8 +60,10 @@ Open http://localhost:8082 and try a quiz. Press Ctrl+C to stop.
 From the `memorydecay_server` folder:
 
 ```powershell
-serverpod cloud launch
+scloud launch --no-pre-deploy-scripts
 ```
+
+`--no-pre-deploy-scripts` skips the code generator, which this project doesn't need because it has no endpoints or database.
 
 | It asks | Answer |
 | --- | --- |
@@ -60,7 +71,6 @@ serverpod cloud launch
 | Project ID | `memorydecay`, or another name if it is taken: 6 to 32 lowercase letters, numbers or hyphens. It becomes your web address. |
 | Database | Off. The app doesn't use one. |
 | Plan | Starter, with the free trial |
-| Pre-deploy hook `serverpod generate` | Accept it |
 | Passwords to copy | None |
 
 Wait for "Rollout successful". Your address is `https://<project-id>.serverpod.space`.
@@ -71,7 +81,7 @@ From the main `memorydecay` folder:
 
 ```powershell
 npm install
-npx playwright install chromium
+$env:BROWSER_CHANNEL = "chrome"
 $env:BASE_URL = "https://<project-id>.serverpod.space"
 npm run test:e2e
 ```
@@ -82,11 +92,11 @@ Then open the address in a private window and on your phone. A private window pr
 
 ```powershell
 cd memorydecay_server
-serverpod cloud deploy
+scloud deploy
 ```
 
 ## Good to know
 
 - **Slow first visit.** On Starter, the server sleeps after about 5 minutes without visitors and takes roughly 4 to 6 seconds to wake. The app lets Serverpod's CDN keep copies for a day, which should hide most of this. Open the site a minute before you present anyway.
-- **Page not found after deploying.** Run `serverpod cloud deploy --wet-run --show-files` and check that `web/app/index.html` is listed. Serverpod's template tells Git to ignore `web/app`, and ignored files are not uploaded. That line has been removed from `memorydecay_server/.gitignore`; don't add it back.
-- **Something else failed.** `serverpod cloud log` shows the server's messages.
+- **Page not found after deploying.** Run `scloud deploy --wet-run --show-files` and check that `web/app/index.html` is listed. Serverpod's template tells Git to ignore `web/app`, and ignored files are not uploaded. That line has been removed from `memorydecay_server/.gitignore`; don't add it back.
+- **Something else failed.** `scloud log` shows the server's messages.

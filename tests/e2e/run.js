@@ -4,6 +4,8 @@
 //   BASE_URL=http://localhost:8082 npm run ...    tests a running Serverpod server
 //   BASE_URL=https://<project>.serverpod.space    tests the live site
 //
+//   BROWSER_CHANNEL=chrome npm run test:e2e       uses your installed Chrome
+//
 // (On Windows PowerShell: $env:BASE_URL="http://localhost:8082"; npm run test:e2e)
 
 import assert from 'node:assert/strict';
@@ -48,6 +50,8 @@ const tests = {
     assert.deepEqual(percents, [...percents].sort((a, b) => a - b));
     assert.match(await page.locator('h1').innerText(), /6 of 12 concepts need a review/);
     assert.match(await page.locator('.entry-why').first().innerText(), /6 days ago, with a half-life of 2 days/);
+    // The ruler is drawn a moment after the page, once its width is known.
+    await page.locator('.ruler-dot').first().waitFor();
     assert.equal(await page.locator('.ruler-dot').count(), 12);
   },
 
@@ -318,7 +322,8 @@ const tests = {
 const server = process.env.BASE_URL ? null : await startDevServer(5199);
 const base = (process.env.BASE_URL ?? 'http://localhost:5199').replace(/\/$/, '');
 await mkdir(OUTPUT, { recursive: true });
-const browser = await chromium.launch();
+// BROWSER_CHANNEL=chrome or msedge uses a browser that is already installed.
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
 let failed = 0;
 const jobs = Object.entries(DEVICES).flatMap(([device, options]) =>
   Object.entries(tests).map(([name, run]) => ({ device, options, name, run })));
