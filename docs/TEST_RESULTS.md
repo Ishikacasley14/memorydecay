@@ -42,7 +42,13 @@ One detail about the server test: the test machine has no IPv6, and Serverpod li
 
 ## Live checks
 
-LIVE_PENDING
+Run once on 23 December 2026 in Chrome on Windows, with nothing mocked.
+
+- **Source links:** 109 different Wikipedia articles were checked for the 110 concepts. One no longer existed ("C3 linearization") and now points to "Multiple inheritance". The others exist. A few are broader than the concept that links to them, such as "Stochastic gradient descent" for Adam.
+- **Discovery:** searching "simulated annealing" returned 7 articles, and the first opened with its introduction and licence. Adding it showed 100% estimated recall and a next review in 2.1 days.
+- **Being polite:** 5 requests in total, all successful, never two at once. Reopening the topic after a reload sent none.
+- **Not every article has related topics.** Wikidata listed none of the three relations used at that time for "Simulated annealing". Three more relations were added afterwards and have only been tested with stand-in answers.
+- **AI prompt:** the prompt for Softmax contained the article's introduction. No AI assistant's real reply has been tested.
 
 ## Unit tests
 

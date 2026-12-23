@@ -15,7 +15,7 @@ export const LICENCE = { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org
 const WEEK_MS = 7 * 86_400_000;
 const MAX_ENTRIES = 60;
 const TIMEOUT_MS = 10_000;
-const RELATIONS = { P279: 'Type of', P361: 'Part of', P527: 'Includes' };
+const RELATIONS = { P279: 'Type of', P31: 'Example of', P361: 'Part of', P1269: 'Aspect of', P2579: 'Studied in', P527: 'Includes' };
 
 export class WikiError extends Error {
   constructor(kind, message) { super(message); this.name = 'WikiError'; this.kind = kind; }
