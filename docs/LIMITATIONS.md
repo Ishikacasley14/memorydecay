@@ -14,8 +14,13 @@
 **The product**
 - Data lives in one browser. There are no accounts and no sync, and clearing site data deletes everything.
 - Data can be downloaded as JSON, but there is no import screen yet.
-- Questions are written by hand and are multiple choice only.
+- Questions are multiple choice only. Coding questions ask you to read or complete code; the app doesn't run code that you write.
+- The catalog was written and checked with Claude, and the coding answers were checked by running them. No subject expert has reviewed it.
+- Only 40 of the 110 catalog concepts have a ready quiz, with two questions each.
+- Wikipedia topics come without a difficulty or prerequisites, because Wikipedia doesn't provide them. Related topics from Wikidata aren't a learning order.
+- AI drafts are checked for a matching quote. That shows where a claim came from, not that the answer is right, so the learner has to read each card.
 - There are no reminders. The student has to open the app.
+- Search words typed into the Wikipedia box go to Wikipedia. Study data doesn't.
 - The app needs a connection to load. It has no offline mode.
 - Automated browser tests use Chromium only. Safari and Firefox haven't been tested.
 
@@ -25,4 +30,4 @@
 2. **Train a model.** Fit half-life regression to stored attempts, with features such as past correct and missed counts. Public data from the Duolingo paper can be used until there is enough of our own.
 3. **Test it honestly.** Hold out later attempts, and compare Brier scores for the trained model, the current rule and a constant average. Ship the model only if it wins.
 4. **Accounts and sync.** Add Serverpod endpoints and a database, with consent before any study data leaves the device.
-5. **Question generation.** Use a language model over the student's own notes (RAG), with a review step before a question enters a quiz.
+5. **Built-in question generation.** Call a language model from the server, so nobody has to copy and paste. That needs an API key and a spending limit. The source check and the review step stay.

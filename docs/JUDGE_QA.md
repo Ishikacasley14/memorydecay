@@ -45,5 +45,23 @@ It saves to a different place, and only demo mode can shift the clock. An automa
 **How is this different from Anki?**
 Anki is a mature scheduler for individual cards. MemoryDecay works at the level of concepts, and its focus is explanation: it shows why each topic is recommended, and what a right or wrong answer would change.
 
+**Where does the catalog come from?**
+The 110 explanations and 80 questions were written for this project with Claude. Each concept links to a Wikipedia article for further reading. No subject expert has reviewed them yet. Every coding question was run by a script to confirm its answer.
+
+**Why not import thousands of topics from Wikipedia?**
+A big count isn't the same as useful content, and copied text brings licence duties. The catalog stays small and checked, and live search covers everything else.
+
+**How would it scale?**
+The app loads a light index first and one subject file when it's needed. With many thousands of topics, I'd move the search to a Serverpod endpoint with a database. The learner's data wouldn't change, because it's already separate.
+
+**How do you stop the AI from inventing flashcards?**
+I can't stop it, so I check. Each draft must quote the source, and the app refuses it if that quote isn't in the text. Then the learner approves each card. A real quote can still support a wrong answer, which is why the review step matters.
+
+**Why copy and paste instead of calling an AI directly?**
+A key inside a web page can be stolen, and calls cost money. This version is free and works with any assistant. A server-side call is on the roadmap.
+
+**Why does only the first quiz question count?**
+Several answers within a minute say little about long-term memory. The others are practice.
+
 **Did you use AI to build it?**
 Yes, I built it with Claude as a coding assistant. *(Then explain one part in your own words. The update rule in `memory.js` is a good choice: it's about ten lines.)*

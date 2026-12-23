@@ -4,15 +4,18 @@ Run on 23 December 2026 on Linux, with Node.js 22, Chromium (Playwright 1.63), D
 
 | Suite | Result |
 | --- | --- |
-| Unit tests | **38 of 38 passed** |
-| End-to-end, against the local Serverpod server | **24 of 24 passed** (12 journeys, each on desktop 1280 × 800 and mobile 390 × 844) |
+| Unit tests | **51 of 51 passed** |
+| End-to-end, against the local Serverpod server | **28 of 28 passed** (14 journeys, each on desktop 1280 × 800 and mobile 390 × 844) |
 | `dart analyze` | No issues found |
-| End-to-end on Windows, local Serverpod server, Chrome | **24 of 24 passed** |
-| End-to-end, live site, Chrome | **24 of 24 passed** on the second run; 21 of 24 on the first |
+| Coding questions (`tests/catalog/verify_code.py`) | **32 of 32 correct**, and every wrong option of the fill-in questions fails its check |
+| End-to-end before Explore was added, on Windows, local Serverpod server, Chrome | **24 of 24 passed** |
+| End-to-end before Explore was added, live site, Chrome | **24 of 24 passed** on the second run; 21 of 24 on the first |
 
 **About the first live run.** Straight after publishing, three checks stopped because the page took more than 10 seconds to load, so they never reached the app. The likely cause is that the Starter plan puts an idle server to sleep. The tests now allow 40 seconds for a page to load.
 
 **About the earlier Windows runs.** Before the local Serverpod run, six browser runs gave 24 of 24 three times and 23 of 24 three times. The failing check counted chart dots before the chart was drawn. That was a mistake in the test and is fixed; the next five runs all passed.
+
+**About Wikipedia.** The browser tests use stand-in answers, so they give the same result every time and don't load Wikimedia's servers. Checks against the real service are listed below under "Live checks".
 
 ## Acceptance criteria
 
@@ -26,6 +29,7 @@ Run on 23 December 2026 on Linux, with Node.js 22, Chromium (Playwright 1.63), D
 | The weaker concept ranks higher | Pass | unit, end-to-end |
 | Study history survives a refresh | Pass | unit, end-to-end |
 | Demo mode doesn't alter real data | Pass (exact match) | unit, end-to-end |
+| Discover a topic, learn, take its quiz, see estimated retention and the next review | Pass | end-to-end |
 | Primary flows work on desktop and mobile | Pass in Chromium | end-to-end |
 | The deployed URL works without developer credentials | Pass | end-to-end, live site |
 
@@ -36,9 +40,26 @@ Run on 23 December 2026 on Linux, with Node.js 22, Chromium (Playwright 1.63), D
 
 One detail about the server test: the test machine has no IPv6, and Serverpod listens on IPv6 by default. The tests ran the same server code through a small wrapper that listened on IPv4 instead. The wrapper isn't part of the project.
 
+## Live checks
+
+LIVE_PENDING
+
 ## Unit tests
 
 ```
+PASS  the catalog follows its rules, and the index matches the files
+PASS  every catalog question is accepted by the study library unchanged
+PASS  the checker notices broken catalogs
+PASS  search ranks names first, needs every word, and combines with filters
+PASS  adding a topic copies it once and leaves the catalog alone
+PASS  bookmarks toggle, survive a reload and stay out of demo mode
+PASS  data saved before Explore existed still loads without a warning
+PASS  editing a card can add, keep and remove code; unsafe links are refused
+PASS  a topic combines Wikipedia and Wikidata, one request at a time, then uses the cache
+PASS  "too many requests" pauses every request until the server allows them
+PASS  offline, slow, broken and empty answers
+PASS  an old cached copy is used, and marked, when Wikipedia is unreachable
+PASS  AI drafts must quote the source; everything else is refused with a reason
 PASS  R(0) = 1 for any half-life
 PASS  R(h) = 0.5 for any half-life
 PASS  recall strictly declines as time passes and stays in (0, 1]
@@ -89,6 +110,8 @@ PASS  desktop  corrupted saved data is recovered with a clear message
 PASS  desktop  dashboard ranks sample concepts weakest first and explains why
 PASS  desktop  deleting all data gives a usable empty app
 PASS  desktop  demo mode: 84% versus 50%, time travel, reset, and real data untouched
+PASS  desktop  explore: Wikipedia search, AI drafts with review, cache and failures
+PASS  desktop  explore: discover, learn, quiz, estimate retention and schedule the next review
 PASS  desktop  guided tour: both outcomes, start to finish, real data untouched
 PASS  desktop  library: add, edit and delete a subject, concept and flashcard
 PASS  desktop  no page scrolls sideways, from 320 px to 1440 px wide
@@ -101,6 +124,8 @@ PASS  mobile   corrupted saved data is recovered with a clear message
 PASS  mobile   dashboard ranks sample concepts weakest first and explains why
 PASS  mobile   deleting all data gives a usable empty app
 PASS  mobile   demo mode: 84% versus 50%, time travel, reset, and real data untouched
+PASS  mobile   explore: Wikipedia search, AI drafts with review, cache and failures
+PASS  mobile   explore: discover, learn, quiz, estimate retention and schedule the next review
 PASS  mobile   guided tour: both outcomes, start to finish, real data untouched
 PASS  mobile   library: add, edit and delete a subject, concept and flashcard
 PASS  mobile   no page scrolls sideways, from 320 px to 1440 px wide
