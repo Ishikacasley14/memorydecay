@@ -1,0 +1,14 @@
+name: memorydecay_server
+description: Serves the MemoryDecay web app from a minimal Serverpod server.
+
+environment:
+  sdk: '^3.12.2'
+
+resolution: workspace
+
+dependencies:
+  serverpod: 4.2.0
+
+dev_dependencies:
+  lints: '>=3.0.0 <7.0.0'
+  test: ^1.25.5
