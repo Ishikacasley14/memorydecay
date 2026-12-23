@@ -332,6 +332,7 @@ async function runJob({ device, options, name, run }) {
   const context = await browser.newContext(options); // a fresh visitor every time
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
+  page.setDefaultNavigationTimeout(40_000); // a sleeping cloud server needs time to wake
   const problems = [];
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text()}`); });

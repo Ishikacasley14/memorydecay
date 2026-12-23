@@ -7,6 +7,12 @@ Run on 23 December 2026 on Linux, with Node.js 22, Chromium (Playwright 1.63), D
 | Unit tests | **38 of 38 passed** |
 | End-to-end, against the local Serverpod server | **24 of 24 passed** (12 journeys, each on desktop 1280 × 800 and mobile 390 × 844) |
 | `dart analyze` | No issues found |
+| End-to-end on Windows, local Serverpod server, Chrome | **24 of 24 passed** |
+| End-to-end, live site, Chrome | **24 of 24 passed** on the second run; 21 of 24 on the first |
+
+**About the first live run.** Straight after publishing, three checks stopped because the page took more than 10 seconds to load, so they never reached the app. The likely cause is that the Starter plan puts an idle server to sleep. The tests now allow 40 seconds for a page to load.
+
+**About the earlier Windows runs.** Before the local Serverpod run, six browser runs gave 24 of 24 three times and 23 of 24 three times. The failing check counted chart dots before the chart was drawn. That was a mistake in the test and is fixed; the next five runs all passed.
 
 ## Acceptance criteria
 
@@ -21,13 +27,11 @@ Run on 23 December 2026 on Linux, with Node.js 22, Chromium (Playwright 1.63), D
 | Study history survives a refresh | Pass | unit, end-to-end |
 | Demo mode doesn't alter real data | Pass (exact match) | unit, end-to-end |
 | Primary flows work on desktop and mobile | Pass in Chromium | end-to-end |
-| The deployed URL works without developer credentials | **Not tested: not deployed yet** | |
+| The deployed URL works without developer credentials | Pass | end-to-end, live site |
 
 ## What has not been tested
 
-- The live Serverpod Cloud site, because nothing has been deployed.
-- The Serverpod server on Windows. The interface was tested there with Node.js 26, Chrome and Edge: all 38 unit tests passed, and six browser runs gave 24 of 24 three times and 23 of 24 three times. The one failing check counted chart dots before the chart had been drawn. That was a mistake in the test, reproduced by delaying the chart, and it is now fixed.
-- Real phones, Safari and Firefox. "Mobile" here means Chromium imitating a phone.
+- Real phones, Safari and Firefox. "Mobile" here means Chromium or Chrome imitating a phone.
 - Whether the estimates match how people really remember. That needs a study with learners.
 
 One detail about the server test: the test machine has no IPv6, and Serverpod listens on IPv6 by default. The tests ran the same server code through a small wrapper that listened on IPv4 instead. The wrapper isn't part of the project.

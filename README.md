@@ -4,6 +4,8 @@
 
 Most study planners sort topics by deadline. MemoryDecay sorts them by how much you have probably forgotten. It gives each concept an estimated memory half-life, works out how likely you are to recall it right now, and puts the weakest concept at the top of today's list. Each quiz answer updates the estimate.
 
+**Live:** https://memorydecay.serverpod.space
+
 Built for EchoVerse 2026.
 
 > The recall percentages come from a simple formula with hand-chosen rules. They are not measurements of anyone's memory, and they have not been validated on real learners.
