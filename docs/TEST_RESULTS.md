@@ -8,9 +8,12 @@ Run on 25 December 2026 on Linux, with Node.js 22 and Chromium (Playwright 1.63)
 | --- | --- |
 | Unit tests | **58 of 58 passed** |
 | End-to-end, against the development server | **30 of 30 passed** (15 journeys, each on desktop 1280 × 800 and mobile 390 × 844) |
+| End-to-end on Windows, local Serverpod server, Chrome | **30 of 30 passed** |
+| End-to-end, live site, Chrome, after publishing | **30 of 30 passed** |
+| `dart analyze` | No issues found |
 | Replay of 5,000 Duolingo learners (`research/personal.js`) | Brier score 0.100, against 0.121 for the fixed rule and 0.084 for a constant average |
 
-This version hasn't been run on Windows, on a Serverpod server or on the live site yet.
+This version was then published on 25 December 2026. Every file on the live site matched the project.
 
 ## The earlier version with the fixed rule
 
