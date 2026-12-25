@@ -35,12 +35,6 @@ export function statusBadge(status) {
     s('svg', { viewBox: '0 0 12 12', 'aria-hidden': 'true' }, shape), STATUS[status]);
 }
 
-export function meter(recall, status) {
-  return h('span', { class: `meter meter-${status}`, 'aria-hidden': 'true' },
-    h('span', { class: 'meter-fill', style: { width: `${recall * 100}%` } }),
-    h('span', { class: 'meter-line' }));
-}
-
 export function pageHeader(title, lead, ...actions) {
   return h('header', { class: 'page-head' },
     h('div', null, h('h1', { tabindex: '-1' }, title), lead && h('p', { class: 'lead' }, lead)),

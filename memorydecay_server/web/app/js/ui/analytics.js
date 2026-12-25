@@ -20,9 +20,9 @@ function modelSection(state) {
   const { weights } = learn(state);
   const start = state.settings.initialHalfLifeDays;
   const rows = [
-    ['Half-life of a new concept', (w) => days(start * 2 ** w[0])],
-    ['Each correct answer multiplies it by', (w) => times(w[1])],
-    ['Each miss multiplies it by', (w) => times(w[2])],
+    ['A new concept\u2019s half-life', (w) => days(start * 2 ** w[0])],
+    ['A correct answer multiplies it by', (w) => times(w[1])],
+    ['A miss multiplies it by', (w) => times(w[2])],
   ];
   const score = count >= MIN_SCORED ? scorecard(state) : null;
   return h('section', { class: 'learned' },
@@ -30,19 +30,18 @@ function modelSection(state) {
     h('p', null, count
       ? `Trained in this browser on ${count} answer${count === 1 ? '' : 's'}. It trains again after each one.`
       : 'Nothing yet. It starts with a simple rule and trains in this browser after each answer.'),
-    h('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': 'Learned values' }, h('table', null,
-      h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Learned value'), h('th', { scope: 'col' }, 'At the start'), h('th', { scope: 'col' }, 'Now'))),
-      h('tbody', null, rows.map(([name, show]) => h('tr', null, h('th', { scope: 'row' }, name),
-        h('td', { class: 'num' }, show(LEARNING.startWeights)), h('td', { class: 'num' }, show(weights))))))),
+    h('dl', { class: 'tiles' }, rows.map(([name, show]) => h('div', null,
+      h('dt', null, name), h('dd', null, show(weights)), h('dd', { class: 'tile-start' }, `Started at ${show(LEARNING.startWeights)}`)))),
     h('p', { class: 'footnote' }, 'The first value moves from the first answer. The other two start to move once you have answered the same concept more than once.'),
     h('h3', null, 'Is it predicting well?'),
     score
       ? [
-        h('p', null, `Each of your last ${score.count} answers was predicted from earlier answers only. Lower error is better.`),
-        h('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': 'Prediction error' }, h('table', null,
-          h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Prediction'), h('th', { scope: 'col' }, 'Error (Brier score)'))),
-          h('tbody', null, [['This model', score.model], ['Double-or-halve rule, no learning', score.rule], ['Your average so far', score.average]].map(([name, value]) =>
-            h('tr', null, h('th', { scope: 'row' }, name), h('td', { class: 'num' }, value.toFixed(3))))))),
+        h('p', null, `Each of your last ${score.count} answers was predicted from earlier answers only. Shorter bars are better.`),
+        h('dl', { class: 'scores' }, [['This model', score.model], ['Double-or-halve rule, no learning', score.rule], ['Your average so far', score.average]].map(([name, value], i) =>
+          h('div', null, h('dt', null, name), h('dd', null,
+            h('span', { class: i ? 'bar bar-other' : 'bar' }, h('span', { style: { width: `${value / Math.max(score.model, score.rule, score.average) * 100}%` } })),
+            h('b', { class: 'num' }, value.toFixed(3)))))),
+        h('p', { class: 'hint' }, 'The numbers are Brier scores: the average squared gap between the predicted chance and what happened.'),
       ]
       : h('p', { class: 'empty' }, `A comparison with simpler methods appears after ${MIN_SCORED} answers. You have ${count}.`));
 }

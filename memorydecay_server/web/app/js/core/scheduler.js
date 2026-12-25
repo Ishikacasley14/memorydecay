@@ -49,8 +49,11 @@ export function rankConcepts(state, nowMs, model = MODEL) {
       || a.concept.name.localeCompare(b.concept.name));
 }
 
-/** A plain-English reason for a concept's place in the queue. */
-export function explain(entry, nowMs, model = MODEL) {
+/**
+ * A plain-English reason for a concept's place in the queue. The verdict can be
+ * left out where the status is already shown beside it.
+ */
+export function explain(entry, nowMs, { model = MODEL, verdict = true } = {}) {
   const { concept, elapsed, lastAttempt, due } = entry;
   const gap = elapsed < 1 / 24 ? 'Reviewed within the last hour' : `Last reviewed ${formatDays(elapsed)} ago`;
   const base = `${gap}, with a half-life of ${formatDays(concept.halfLifeDays)}.`;
@@ -61,10 +64,11 @@ export function explain(entry, nowMs, model = MODEL) {
     const left = Math.max(0, (entry.dueAt - nowMs) / DAY_MS);
     return `${base}${cause} Due in about ${formatDays(left)}.`;
   }
-  const verdict = entry.status === 'urgent'
+  if (!verdict) return `${base}${cause}`;
+  const outcome = entry.status === 'urgent'
     ? ' It is now more likely forgotten than remembered.'
     : ` It has slipped below the ${Math.round(model.dueThreshold * 100)}% review line.`;
-  return `${base}${cause}${verdict}`;
+  return `${base}${cause}${outcome}`;
 }
 
 export function summarize(ranked) {

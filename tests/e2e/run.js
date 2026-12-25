@@ -179,7 +179,7 @@ const tests = {
     await go(page, '#/analytics');
     const learned = page.locator('.learned');
     assert.match(await learned.innerText(), /Trained in this browser on 10 answers/);
-    const scores = await learned.locator('table').last().locator('td').allInnerTexts();
+    const scores = await learned.locator('.scores b').allInnerTexts();
     assert.equal(scores.length, 3);
     for (const x of scores) assert.ok(Number(x) >= 0 && Number(x) <= 1, x);
   },

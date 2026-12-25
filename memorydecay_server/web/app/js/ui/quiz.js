@@ -129,16 +129,16 @@ function questionView(store) {
       h('p', null, card.explanation),
       item.practice
         ? h('p', { class: 'hint' }, 'This one was extra practice. Only the first question of a topic changes its memory estimate, because several answers within a minute say little about long-term memory.')
-        : [h('dl', { class: 'change' },
+        : [h('section', { class: 'change-card' }, h('h3', null, 'What the model changed'), h('dl', { class: 'change' },
+        h('div', { class: 'change-main' }, h('dt', null, 'Half-life'), h('dd', null, h('span', { class: 'was' }, `${days(attempt.halfLifeBefore)} \u2192 `), days(attempt.halfLifeAfter))),
         h('div', null, h('dt', null, 'Recall before'), h('dd', null, percent(attempt.recallBefore))),
         h('div', null, h('dt', null, 'Recall now'), h('dd', null, '100%')),
-        h('div', null, h('dt', null, 'Half-life'), h('dd', null, `${days(attempt.halfLifeBefore)} \u2192 ${days(attempt.halfLifeAfter)}`)),
-        h('div', null, h('dt', null, 'Recall in 2 days'), h('dd', null, percent(recallProbability(2, attempt.halfLifeAfter))))),
+        h('div', null, h('dt', null, 'Recall in 2 days'), h('dd', null, percent(recallProbability(2, attempt.halfLifeAfter)))))),
       h('p', { class: 'hint' }, attempt.correct
         ? 'You retrieved it, so the model expects it to fade more slowly and moves the next review further away. It also adjusts your other concepts a little.'
         : 'You have just read the answer, so it is fresh again. The model expects it to fade faster and brings the next review closer. It also adjusts your other concepts a little.')],
       h('button', {
-        type: 'button', class: 'button primary', onclick: () => {
+        type: 'button', class: 'button primary next-step', onclick: () => {
           if (last) { finish(store, true); return; }
           session.index++;
           session.selected = null;
