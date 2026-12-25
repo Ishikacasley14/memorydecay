@@ -1,5 +1,17 @@
 # Test results
 
+## The new design
+
+Run on 25 December 2026. The model and its numbers are unchanged from the section below.
+
+| Suite | Result |
+| --- | --- |
+| Unit tests (Linux, Node.js 22) | **58 of 58 passed** |
+| End-to-end, against the development server, Chromium | **30 of 30 passed** |
+| End-to-end, live site, Windows, Chrome, after publishing | **30 of 30 passed** |
+
+All 45 files on the live site matched the project after publishing.
+
 ## The version with the personal model
 
 Run on 25 December 2026 on Linux, with Node.js 22 and Chromium (Playwright 1.63).
