@@ -101,7 +101,7 @@ npm test                          # 58 unit tests, nothing to install
 
 npm install                       # once, for the browser tests
 $env:BROWSER_CHANNEL = "chrome"  # use the Chrome you already have
-npm run test:e2e                  # 14 user journeys, on desktop and on mobile
+npm run test:e2e                  # 15 user journeys, on desktop and on mobile
 ```
 
 To test a running Serverpod server or the live site, set the address first:
