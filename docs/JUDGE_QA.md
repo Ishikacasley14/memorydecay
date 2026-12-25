@@ -66,6 +66,12 @@ Anki is a mature scheduler for individual cards. MemoryDecay works at the level 
 **Where does the catalog come from?**
 The 110 explanations and 80 questions were written for this project with Claude. Each concept links to a Wikipedia article for further reading. No subject expert has reviewed them yet. Every coding question was run by a script to confirm its answer.
 
+**Where do the study set questions come from?**
+From Open Trivia DB, a free question bank written by volunteers, and from the app's own catalog. Nothing is saved until the learner chooses it, and each trivia question shows its source and licence. If the service is down, the app uses its own questions and says so.
+
+**How does difficulty change the ranking?**
+A hard topic starts with a half-life one third shorter, so its recall drops sooner and it moves up the list. An easy one starts half as long again. Those factors are guesses. After that, only the learner's answers change it.
+
 **Why not import thousands of topics from Wikipedia?**
 A big count isn't the same as useful content, and copied text brings licence duties. The catalog stays small and checked, and live search covers everything else.
 

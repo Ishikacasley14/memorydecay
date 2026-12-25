@@ -8,7 +8,7 @@
 - One answer moves the estimates of all concepts, so with very few answers the numbers can swing.
 - The curve starts at 100% straight after a review. In that data, learners were right only about 92% of the time even within an hour.
 - One exponential curve is a simplification. Published fits to a real forgetting curve do better with richer formulas (Murre and Dros, 2015).
-- Everyone starts from the same half-life. The model learns about the learner, not about how difficult each concept is.
+- Hard topics start with a half-life one third shorter, and easy ones with half as much again. Those factors are guesses. The model learns about the learner, not about how difficult each concept is.
 - A correct answer lengthens the half-life even minutes after the last review. Repeated quizzes on one day therefore overstate memory.
 - A lucky guess counts as recall. Response time and confidence aren't used.
 - Concepts are independent: revising one never affects a related one.
@@ -22,8 +22,9 @@
 - Only 40 of the 110 catalog concepts have a ready quiz, with two questions each.
 - Wikipedia topics come without a difficulty or prerequisites, because Wikipedia doesn't provide them. Related topics from Wikidata aren't a learning order.
 - AI drafts are checked for a matching quote. That shows where a claim came from, not that the answer is right, so the learner has to read each card.
+- Open Trivia DB has categories, not topics, so a study set on a narrow topic may hold general questions. The app says so. Volunteers write the questions, and they come without explanations.
 - There are no reminders. The student has to open the app.
-- Search words typed into the Wikipedia box go to Wikipedia. Study data doesn't.
+- Topics typed into the study set or Wikipedia box go to Wikipedia. Open Trivia DB receives only the category. Study data goes to neither.
 - The app needs a connection to load. It has no offline mode.
 - Automated browser tests use Chromium only. Safari and Firefox haven't been tested.
 

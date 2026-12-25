@@ -4,6 +4,7 @@
 import { MODEL, DAY_MS } from './config.js';
 import { recallAt, elapsedDays, statusFor, isDue, dueAt } from './memory.js';
 import { learn } from './model.js';
+import { DIFFICULTIES } from './catalog.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -57,7 +58,8 @@ export function explain(entry, nowMs, { model = MODEL, verdict = true } = {}) {
   const { concept, elapsed, lastAttempt, due } = entry;
   const gap = elapsed < 1 / 24 ? 'Reviewed within the last hour' : `Last reviewed ${formatDays(elapsed)} ago`;
   const base = `${gap}, with a half-life of ${formatDays(concept.halfLifeDays)}.`;
-  const cause = !lastAttempt ? ''
+  const level = { easy: ' It is rated easy, so it started with a longer half-life.', hard: ' It is rated hard, so it started with a shorter half-life.' };
+  const cause = !lastAttempt ? level[concept.difficulty] ?? ''
     : lastAttempt.correct ? ' You got it right last time, so it is fading more slowly.'
       : ' You missed it last time, so it is fading faster.';
   if (!due) {
@@ -99,7 +101,8 @@ export function shuffle(items, random = Math.random) {
 /**
  * Build a quiz: weakest concept first, ONE question per concept. Asking twice
  * would change the half-life twice in a minute, which says nothing about
- * long-term memory. Within a concept, pick the least recently asked card.
+ * long-term memory. Within a concept, pick the least recently asked card. When
+ * that is a tie, ask an easier one if the concept is due and a harder one if not.
  * With `extras`, the concept's other cards follow as practice that is marked
  * but does not change the memory estimate.
  */
@@ -115,10 +118,11 @@ export function buildQuiz(state, nowMs, {
     .filter((entry) => (conceptId ? entry.concept.id === conceptId : scope === 'all' || entry.due))
     .filter((entry) => !subjectId || entry.concept.subjectId === subjectId)
     .slice(0, limit)
-    .flatMap(({ concept }) => {
+    .flatMap(({ concept, due }) => {
+      const level = (card) => Math.max(0, DIFFICULTIES.indexOf(card.difficulty)) * (due ? 1 : -1);
       const cards = state.flashcards
         .filter((card) => card.conceptId === concept.id)
-        .sort((a, b) => (lastAsked.get(a.id) ?? 0) - (lastAsked.get(b.id) ?? 0));
+        .sort((a, b) => (lastAsked.get(a.id) ?? 0) - (lastAsked.get(b.id) ?? 0) || level(a) - level(b));
       return (extras ? cards : cards.slice(0, 1)).map((card, i) => ({
         conceptId: concept.id,
         cardId: card.id,

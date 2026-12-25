@@ -4,6 +4,7 @@
 
 import { MODEL } from '../core/config.js';
 import { clampHalfLife } from '../core/memory.js';
+import { DIFFICULTIES } from '../core/catalog.js';
 
 export const SCHEMA_VERSION = 1;
 export const LIMITS = Object.freeze({ name: 80, note: 300, question: 300, option: 160, explanation: 500, code: 2000, url: 600, id: 300, bookmarks: 1000 });
@@ -67,7 +68,7 @@ function cleanCode(code) {
   return text;
 }
 
-export function cleanCard({ question, options, correctIndex, explanation, code, origin }) {
+export function cleanCard({ question, options, correctIndex, explanation, code, origin, difficulty }) {
   const q = cleanText(question, 'question', { max: LIMITS.question, label: 'Question' });
   if (!Array.isArray(options)) throw new ValidationError('options', 'Add at least two answer choices.');
   // Drop blank choices while keeping track of which one is correct.
@@ -88,7 +89,8 @@ export function cleanCard({ question, options, correctIndex, explanation, code, 
     correctIndex: correct,
     explanation: cleanText(explanation, 'explanation', { max: LIMITS.explanation, label: 'Explanation' }),
     ...(cleanCode(code) && { code: cleanCode(code) }),
-    ...(['catalog', 'ai'].includes(origin) && { origin }),
+    ...(['catalog', 'ai', 'opentdb'].includes(origin) && { origin }),
+    ...(DIFFICULTIES.includes(difficulty) && { difficulty }),
   };
 }
 
@@ -143,6 +145,7 @@ export function repairState(raw, nowMs) {
     lastReviewedAt: time(c.lastReviewedAt, nowMs),
     createdAt: time(c.createdAt, nowMs),
     ...(isId(c.catalogId) && c.catalogId.length <= LIMITS.id && { catalogId: c.catalogId }),
+    ...(DIFFICULTIES.includes(c.difficulty) && { difficulty: c.difficulty }),
     ...(sourceOf(c) && { source: sourceOf(c) }),
   }));
   collect('bookmarks', (b) => cleanBookmark({ ...b, at: time(b.at, nowMs) }));

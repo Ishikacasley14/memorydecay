@@ -1,5 +1,17 @@
 # Test results
 
+## Study sets
+
+Run on 25 December 2026 on Linux, with Node.js 22 and Chromium. Not published yet.
+
+| Suite | Result |
+| --- | --- |
+| Unit tests | **66 of 66 passed** |
+| End-to-end, against the development server | **32 of 32 passed** (16 journeys, desktop and mobile, with stand-in answers for outside services) |
+| Real Open Trivia DB, from the browser | All six categories returned 50 usable questions, one request each, about 5 seconds apart |
+
+In that real run Wikipedia refused the automated browser with its "too many requests" answer, so the app showed its "can't be reached" note and still built the set. The Wikipedia client itself is unchanged since the live checks below.
+
 ## The new design
 
 Run on 25 December 2026. The model and its numbers are unchanged from the section below.

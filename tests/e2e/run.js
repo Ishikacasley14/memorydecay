@@ -420,6 +420,59 @@ const tests = {
     page.expectedErrors = /ERR_FAILED/;
   },
 
+  async 'study set: import trivia, approve, save with credit, and fall back when it fails'(page) {
+    let mode = 'ok';
+    const asked = [];
+    const item = (question, difficulty) => ({
+      type: 'multiple', difficulty, category: encodeURIComponent('Science: Computers'),
+      question: encodeURIComponent(question), correct_answer: encodeURIComponent('Right & true'), incorrect_answers: ['One', 'Two', 'Three'],
+    });
+    await page.route(/opentdb\.com|wikipedia\.org/, (route) => {
+      const url = new URL(route.request().url());
+      asked.push(url.href);
+      if (mode === 'offline') return route.abort();
+      const json = url.hostname === 'opentdb.com'
+        ? { response_code: 0, results: [item('Which year did Linux first appear?', 'hard'), ...Array.from({ length: 12 }, (_, i) => item(`Computer question ${i}?`, 'easy'))] }
+        : { query: { pages: [{ title: 'Linux', index: 1, description: 'Family of operating systems', extract: 'Linux is a kernel.', lastrevid: 7 }] } };
+      return route.fulfill({ json, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await go(page, '#/explore');
+    const panel = page.locator('.study-set');
+    await panel.getByLabel('Topic, if you have one').fill('linux');
+    await panel.getByRole('button', { name: 'Generate study set' }).click();
+    await panel.getByRole('heading', { name: 'Choose your questions' }).waitFor();
+    assert.equal(await panel.locator('.draft').count(), 5);
+    assert.match(await panel.innerText(), /Linux trivia[\s\S]*Which year did Linux first appear\?[\s\S]*Computers trivia/);
+    assert.match(await panel.innerText(), /Open Trivia DB[\s\S]*by its contributors, under CC BY-SA 4\.0/);
+    assert.ok(!asked.find((u) => u.includes('opentdb')).includes('linux'), 'the topic is not sent to Open Trivia DB');
+
+    // Nothing is saved without approval.
+    assert.equal(JSON.parse(await read(page)).concepts.length, 12);
+    assert.ok(await panel.getByRole('button', { name: 'Choose a question to save it' }).isDisabled());
+    await panel.getByLabel('Add this question').first().check();
+    await panel.getByRole('button', { name: 'Save 1 question' }).click();
+    const saved = JSON.parse(await read(page));
+    const linux = saved.concepts.find((c) => c.name === 'Linux trivia');
+    assert.equal(saved.concepts.length, 13);
+    assert.equal(linux.difficulty, 'hard');
+    assert.ok(Math.abs(linux.halfLifeDays - 8 / 3) < 0.001, 'hard topics start shorter');
+    await panel.getByRole('button', { name: 'Quiz me on Linux trivia' }).click();
+    await answer(page, true);
+    assert.match(await page.locator('.feedback').innerText(), /Question from Open Trivia DB/);
+
+    // Without Open Trivia DB the app's own questions take over.
+    mode = 'offline';
+    await page.evaluate(() => localStorage.removeItem('memorydecay.trivia.v1'));
+    await page.reload();
+    await go(page, '#/explore');
+    await panel.getByRole('button', { name: 'Generate study set' }).click();
+    await panel.getByText('sample questions from the app\u2019s own catalog').waitFor();
+    assert.equal(await panel.locator('.draft').count(), 5);
+    assert.match(await panel.locator('.draft').first().innerText(), /Built-in question/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'code questions do not widen the page');
+    page.expectedErrors = /ERR_FAILED/;
+  },
+
   async 'corrupted saved data is recovered with a clear message'(page) {
     await page.evaluate((k) => localStorage.setItem(k, '{broken'), REAL);
     await page.reload();

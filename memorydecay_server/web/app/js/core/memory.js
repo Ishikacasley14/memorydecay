@@ -15,6 +15,11 @@ export function clampHalfLife(h, model = MODEL) {
   return Math.min(model.maxHalfLifeDays, Math.max(model.minHalfLifeDays, h));
 }
 
+/** Where a new concept starts: the learner's setting, adjusted for difficulty. */
+export function startHalfLife(base, difficulty, model = MODEL) {
+  return clampHalfLife(base * (model.difficultyFactor[difficulty] ?? 1), model);
+}
+
 /** R(t) = 2^(-t/h). Throws on impossible inputs so that bugs are loud. */
 export function recallProbability(elapsedDays, halfLifeDays) {
   if (!Number.isFinite(halfLifeDays) || halfLifeDays <= 0) {

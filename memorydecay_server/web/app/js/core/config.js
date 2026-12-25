@@ -8,6 +8,8 @@ export const MODEL = Object.freeze({
   maxHalfLifeDays: 365, // never claim a memory lasts longer than a year
   dueThreshold: 0.7, // below 70% estimated recall: due for review
   urgentThreshold: 0.5, // below 50%: more likely forgotten than remembered
+  // Hard topics start shorter, so they come back sooner. A guess, like the 4 days.
+  difficultyFactor: Object.freeze({ easy: 1.5, medium: 1, hard: 2 / 3 }),
 });
 
 export const DAY_MS = 24 * 60 * 60 * 1000;

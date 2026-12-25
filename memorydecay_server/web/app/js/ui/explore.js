@@ -11,6 +11,7 @@ import { catalogTree, countCatalog, findInLibrary, searchCatalog, DIFFICULTIES }
 import { loadIndex, loadTopic, toCard } from '../data/catalog.js';
 import { createWiki, WikiError, LICENCE, articleUrl } from '../data/wiki.js';
 import { buildPrompt, readDrafts } from '../data/ai-cards.js';
+import { studySetPanel } from './study-set.js';
 import { cleanCard, ValidationError, LIMITS } from '../data/schema.js';
 
 const PAGE = 30; // rows drawn at a time, so a much larger catalog stays quick
@@ -162,6 +163,8 @@ function listView(store) {
     options.map(([value, name]) => h('option', { value }, name))));
   return h('div', null,
     pageHeader('Explore', `${n.concepts} concepts in ${n.subjects} subjects. ${n.quizzes} have a ready quiz, with ${n.questions} questions in total, ${n.coding} of them about code.`),
+    studySetPanel(store, { index, wiki, area, redraw: () => redraw() }),
+    h('h2', { class: 'browse-title' }, 'Browse the catalog'),
     h('div', { class: 'explore-search' },
       field('Search the catalog', h('input', { type: 'search', 'data-focus': 'explore-query', value: filters.query, oninput: (e) => change('query', e.target.value) })),
       pick('Subject', 'subject', [['', 'All subjects'], ...index.subjects.map((s) => [s.id, s.name])]),
@@ -257,7 +260,7 @@ function topicView(store, id) {
   const t = page.topic;
   const topic = isWiki
     ? { id, name: t.title, subjectName: 'From Wikipedia', note: t.wikidata, source: { title: t.title, url: t.url }, cards: [] }
-    : { id, name: t.name, subjectName: t.subjectName, note: t.explanation, source: t.sources[0], cards: t.quiz.map(toCard) };
+    : { id, name: t.name, subjectName: t.subjectName, note: t.explanation, source: t.sources[0], difficulty: t.difficulty, cards: t.quiz.map(toCard) };
   topic.name = topic.name.slice(0, LIMITS.name);
   const saveable = { ...topic, catalogId: id };
   const mine = findInLibrary(store.state, { id, name: topic.name });

@@ -3,7 +3,7 @@
 
 import { DAY_MS } from '../core/config.js';
 import { createClock } from '../core/clock.js';
-import { recallAt } from '../core/memory.js';
+import { recallAt, startHalfLife } from '../core/memory.js';
 import { learn } from '../core/model.js';
 import {
   emptyState, newId, cleanText, cleanCard, cleanHalfLife, cleanSource, LIMITS, ValidationError,
@@ -141,10 +141,11 @@ export function createStore({ area, source = Date.now } = {}) {
      * just now. Everything is saved in one step, so it can't be half added.
      * Adding the same topic again returns the concept that is already there.
      */
-    addTopic({ catalogId, name, subjectName, note = '', source = null, cards = [] }) {
+    addTopic({ catalogId, name, subjectName, note = '', source = null, difficulty = null, cards = [] }) {
       const existing = findInLibrary(state, { id: catalogId, name });
       if (existing) return existing;
       const now = clock.now();
+      const start = startHalfLife(state.settings.initialHalfLifeDays, difficulty);
       const subjectTitle = cleanText(subjectName, 'name', { max: LIMITS.name, label: 'Subject name' });
       const known = state.subjects.find((x) => x.name.toLowerCase() === subjectTitle.toLowerCase());
       const subject = known ?? { id: newId(), name: subjectTitle, createdAt: now };
@@ -153,11 +154,12 @@ export function createStore({ area, source = Date.now } = {}) {
         subjectId: subject.id,
         name: cleanText(name, 'name', { max: LIMITS.name, label: 'Concept name' }),
         note: cleanText(note, 'note', { max: LIMITS.note, required: false, label: 'Note' }),
-        halfLifeDays: state.settings.initialHalfLifeDays, // replaced by the model on saving
-        startHalfLifeDays: state.settings.initialHalfLifeDays,
+        halfLifeDays: start, // replaced by the model on saving
+        startHalfLifeDays: start,
         lastReviewedAt: now,
         createdAt: now,
         catalogId: cleanText(catalogId, 'id', { max: LIMITS.id }),
+        ...(difficulty && { difficulty }),
         ...(source && { source: cleanSource(source) }),
       };
       const flashcards = cards.map((c) => ({ id: newId(), conceptId: concept.id, ...cleanCard(c), createdAt: now }));
@@ -186,8 +188,8 @@ export function createStore({ area, source = Date.now } = {}) {
       return card;
     },
     updateCard(id, input) {
-      const { code, origin, ...kept } = find('flashcards', id);
-      const next = { ...kept, ...cleanCard({ origin, ...input }) };
+      const { code, origin, difficulty, ...kept } = find('flashcards', id);
+      const next = { ...kept, ...cleanCard({ origin, difficulty, ...input }) };
       commit({ flashcards: state.flashcards.map((f) => (f.id === id ? next : f)) });
     },
     deleteCard(id) { commit({ flashcards: state.flashcards.filter((f) => f.id !== id) }); },

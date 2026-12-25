@@ -2,6 +2,7 @@ import { h, statusBadge, pageHeader, segmented, codeBlock } from './dom.js';
 import { percent, days, fromNow } from './format.js';
 import { buildQuiz, rankConcepts, summarize, shuffle } from '../core/scheduler.js';
 import { recallProbability, dueAt } from '../core/memory.js';
+import { triviaCredit } from './credits.js';
 import { newId } from '../data/schema.js';
 
 // A quiz in progress. Each answer is saved the moment it is given, so closing
@@ -127,6 +128,7 @@ function questionView(store) {
       h('h2', null, attempt.correct ? 'Correct' : 'Not quite'),
       !attempt.correct && h('p', null, 'The answer is ', h('b', null, card.options[card.correctIndex]), '.'),
       h('p', null, card.explanation),
+      card.origin === 'opentdb' && triviaCredit(),
       item.practice
         ? h('p', { class: 'hint' }, 'This one was extra practice. Only the first question of a topic changes its memory estimate, because several answers within a minute say little about long-term memory.')
         : [h('section', { class: 'change-card' }, h('h3', null, 'What the model changed'), h('dl', { class: 'change' },

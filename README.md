@@ -41,6 +41,8 @@ Example with `h = 4`, six days after the last review: a correct answer gives 11 
 
 The **Analytics** page shows the learned values and, after 10 answers, an honest score against the simple rule and your average.
 
+**Difficulty.** A topic rated hard starts with a half-life one third shorter, and an easy one with half as much again, so harder topics come back sooner. After that, only your answers count. These factors are guesses, like the 4 days.
+
 **When is a concept due?** When `R` is below 70%. Solving `2^(-t/h) = 0.7` for `t` gives `t = h × log2(1/0.7) ≈ 0.515 × h`, so a concept with `h = 4` is due after about 2.06 days.
 
 | Estimated recall | Label | Due? |
@@ -65,10 +67,11 @@ The **Explore** page is a shared catalog of topics that learners can copy into t
 - **Find:** search as you type, filter by subject, difficulty, quiz or bookmark, or browse subject, topic and concept.
 - **Learn:** read the explanation, see what to learn first, follow the source link.
 - **Remember:** add the topic, take its quiz, and the app estimates recall and schedules the next review. Only the first question of a topic changes the estimate; the others are practice.
+- **Generate a study set:** pick a topic, a category and a level. The app gathers questions from Open Trivia DB and its own catalog, you choose which to keep, and the model tracks them. If Open Trivia DB can't be reached, the app's own questions take over.
 - **Look further:** search Wikipedia and see related topics from Wikidata.
 - **Draft flashcards with AI, without a key or a fee:** the app writes a prompt around the source text, you run it in any assistant and paste the reply. Each card must quote the source, the app looks the quote up, and you approve each card before it is saved.
 
-**Content and licences.** The explanations and questions were written for this project with Claude. The coding questions are original: they follow the "implement it in NumPy" style of sites such as TensorTonic, whose terms forbid copying its problems, so none are taken from there. Wikipedia text is shown with a link and its CC BY-SA 4.0 licence. Wikidata is CC0. What a library keeps from Wikipedia is the title, the link and Wikidata's one-line description, plus any flashcards you approve.
+**Content and licences.** The explanations and questions were written for this project with Claude. The coding questions are original: they follow the "implement it in NumPy" style of sites such as TensorTonic, whose terms forbid copying its problems, so none are taken from there. Wikipedia text is shown with a link and its CC BY-SA 4.0 licence. Wikidata is CC0. Open Trivia DB questions are CC BY-SA 4.0 and carry a credit wherever they appear. What a library keeps from Wikipedia is the title, the link and Wikidata's one-line description, plus any flashcards you approve.
 
 **Being a polite client.** Searches run only when you press Search, one request at a time. Results are kept for a week (60 at most). If Wikipedia says "too many requests", the app waits as long as it asks. If Wikipedia is unreachable, older saved results are shown and marked.
 
@@ -101,7 +104,7 @@ npm test                          # 58 unit tests, nothing to install
 
 npm install                       # once, for the browser tests
 $env:BROWSER_CHANNEL = "chrome"  # use the Chrome you already have
-npm run test:e2e                  # 15 user journeys, on desktop and on mobile
+npm run test:e2e                  # 16 user journeys, on desktop and on mobile
 ```
 
 To test a running Serverpod server or the live site, set the address first:
@@ -134,6 +137,7 @@ memorydecay_server/              the Serverpod (Dart) server
       store.js                   the current state and every change to it
       samples.js                 starter concepts and flashcards
       catalog.js                 loads the topic catalog, one subject at a time
+      opentdb.js                 Open Trivia DB: queue, cache and errors
       wiki.js                    Wikipedia and Wikidata: queue, cache and errors
       ai-cards.js                the AI prompt and the checks on its reply
     catalog/                     the shared topics (JSON), separate from learner data

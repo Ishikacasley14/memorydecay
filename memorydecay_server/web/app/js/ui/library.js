@@ -2,6 +2,7 @@ import { h, statusBadge, pageHeader, codeBlock, outLink } from './dom.js';
 import { percent, days } from './format.js';
 import { subjectDialog, conceptDialog, cardDialog, confirmDialog, field } from './dialogs.js';
 import { rankConcepts } from '../core/scheduler.js';
+import { triviaCredit } from './credits.js';
 import { MODEL } from '../core/config.js';
 import { ValidationError } from '../data/schema.js';
 
@@ -15,6 +16,7 @@ function cardItem(store, card) {
     h('p', { class: 'card-q' }, card.question),
     card.code && codeBlock(card.code),
     card.origin === 'ai' && h('p', { class: 'hint' }, 'Drafted with AI and approved by you.'),
+    card.origin === 'opentdb' && triviaCredit(),
     h('details', null,
       h('summary', null, 'Show answer'),
       h('p', { class: 'card-a' }, card.options[card.correctIndex]),
