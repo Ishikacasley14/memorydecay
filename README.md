@@ -8,7 +8,7 @@ Most study planners sort topics by deadline. MemoryDecay sorts them by how much 
 
 Built for EchoVerse 2026.
 
-> The recall percentages come from a simple formula with hand-chosen rules. They are not measurements of anyone's memory, and they have not been validated on real learners.
+> The recall percentages come from a small model that starts from a simple rule and learns from your answers. They are not measurements of anyone's memory, and they have not been validated on real learners.
 
 ## The model
 
@@ -24,14 +24,22 @@ R(t) = 2^(-t / h)
 
 If you know the form `R = e^(-λt)`, this is the same curve with `λ = ln(2) / h`. Half-life is easier to explain: "after 4 days, it's a coin flip."
 
-**After a quiz answer**
+**The model learns `h` from your answers**
 
-| Answer | Half-life | Review clock |
-| --- | --- | --- |
-| Correct | × 2 | restarts |
-| Missed | × 0.5, after showing the explanation | restarts |
+```
+log2(h) = s + shift + up × (correct answers) + down × (missed answers)
+```
 
-Example with `h = 4`: a correct answer gives `h = 8`, a missed one gives `h = 2`. Two days later the estimates are `2^(-2/8) = 84%` and `2^(-2/2) = 50%`.
+`s` is log2 of the half-life that a concept starts with, normally 4 days. The three weights `shift`, `up` and `down` are learned.
+
+- **Before your first answer** they are 0, 1 and −1. Adding 1 to `log2(h)` doubles `h`, so the app starts as a simple rule: double after a correct answer, halve after a miss.
+- **After every answer** the app trains again on all your answers, inside your browser. It looks for weights that make those answers likely, with a penalty for moving far from the start. Few answers move them a little, many answers move them further.
+- **One answer helps every topic.** If you remember something the model expected you to forget, all your half-lives get longer.
+- **Slips:** the model allows an 8% chance of a wrong answer on something you know.
+
+Example with `h = 4`, six days after the last review: a correct answer gives 11 days, a missed one gives 1.6 days. Two days later the estimates are 89% and 42%. The review clock restarts after both, because after a miss you have just read the explanation.
+
+The **Analytics** page shows the learned values and, after 10 answers, an honest score against the simple rule and your average.
 
 **When is a concept due?** When `R` is below 70%. Solving `2^(-t/h) = 0.7` for `t` gives `t = h × log2(1/0.7) ≈ 0.515 × h`, so a concept with `h = 4` is due after about 2.06 days.
 
@@ -41,7 +49,7 @@ Example with `h = 4`: a correct answer gives `h = 8`, a missed one gives `h = 2`
 | 50% to below 70% | Needs attention | yes |
 | 70% and above | Stable | no |
 
-All of these numbers are in [`core/config.js`](memorydecay_server/web/app/js/core/config.js). Half-life is always kept between 0.5 and 365 days.
+The fixed numbers are in [`core/config.js`](memorydecay_server/web/app/js/core/config.js). Half-life is always kept between 0.5 and 365 days.
 
 ## Explore Knowledge
 
@@ -89,7 +97,7 @@ Open http://localhost:8082. Press Ctrl+C to stop it.
 ## Test it
 
 ```powershell
-npm test                          # 51 unit tests, nothing to install
+npm test                          # 58 unit tests, nothing to install
 
 npm install                       # once, for the browser tests
 $env:BROWSER_CHANNEL = "chrome"  # use the Chrome you already have
@@ -114,7 +122,8 @@ memorydecay_server/              the Serverpod (Dart) server
     index.html, css/, fonts/
     js/core/                     pure logic, no browser code
       config.js                  every tunable number
-      memory.js                  the forgetting curve and the update rules
+      memory.js                  the forgetting curve
+      model.js                   the personal model: training and scoring
       clock.js                   the only source of "now"
       scheduler.js               ranking, explanations, quiz selection
       analytics.js               accuracy and rebuilt curves
@@ -151,8 +160,8 @@ click → store checks it → core/ calculates → storage saves → screen redr
 - **One clock.** Nothing else asks the computer for the time. Demo mode adds simulated days in that one place, so every screen agrees.
 - **Demo data has its own storage key.** Demo mode writes to `memorydecay.demo.v1` and real study data stays in `memorydecay.study.v1`. A test checks that the real data is identical, byte for byte, after a demo.
 - **The catalog and the learner are separate.** The catalog is read-only files, the same for everyone. Adding a topic copies it into the learner's data, where its half-life starts. A light index loads first, and full topics load one subject at a time, so the catalog can grow.
-- **One question per concept per quiz.** Two questions on one concept would double its half-life twice within a minute, which says nothing about long-term memory.
-- **Every answer keeps its "before" values.** Recall, half-life and last review time are stored with each attempt. That rebuilds the history chart and is the training data a future model would need.
+- **One question per concept per quiz.** Two questions on one concept would lengthen its half-life twice within a minute, which says nothing about long-term memory.
+- **Every answer keeps its "before" values.** Recall, half-life and last review time are stored with each attempt. That rebuilds the history chart and is the training data for the model.
 - **Plain JavaScript.** No framework, no build step. The files you read are the files the browser runs.
 
 ## Research behind it
@@ -161,11 +170,11 @@ click → store checks it → core/ calculates → storage saves → screen redr
 - Murre, J. M. J. and Dros, J. (2015). Replication and Analysis of Ebbinghaus' Forgetting Curve. *PLOS ONE*, 10(7), e0120644. https://doi.org/10.1371/journal.pone.0120644
 - Settles, B. and Meeder, B. (2016). A Trainable Spaced Repetition Model for Language Learning. *Proceedings of ACL 2016*, 1848–1858. https://doi.org/10.18653/v1/P16-1174 ([code and data](https://github.com/duolingo/halflife-regression))
 
-**What we take from them.** Settles and Meeder use the same `2^(-t/h)` curve and *learn* `h` from millions of practice records. They also show that doubling and halving is the classic Leitner flashcard system written in this notation. MemoryDecay uses that fixed rule because a new user has no data to learn from.
+**What we take from them.** Settles and Meeder use the same `2^(-t/h)` curve and *learn* `h` from millions of practice records. They also show that doubling and halving is the classic Leitner flashcard system written in this notation. MemoryDecay starts from that rule, because a new user has no data, and then learns the numbers from the user's own answers.
 
-**What they warn us about.** In their evaluation the fixed Leitner rule predicted recall *worse* (error 0.235) than always guessing the average (0.175), while the trained model did best (0.128). Murre and Dros found that a single exponential fits a real forgetting curve much worse than richer formulas. So treat our percentages as a sensible way to order revision, not as accurate probabilities.
+**What they warn us about.** In their evaluation the fixed Leitner rule predicted recall *worse* (error 0.235) than always guessing the average (0.175), while the trained model did best (0.128). Murre and Dros found that a single exponential fits a real forgetting curve much worse than richer formulas. So treat the percentages as a sensible way to order revision, not as accurate probabilities.
 
-**We tested it.** On 2.4 million later Duolingo answers, the app's rule had the largest prediction error of everything we compared (Brier score 0.125). Trained models reached 0.085, and always guessing the average gave 0.086. The code, charts and limits are in [research/](research/README.md). It is separate from the app.
+**We tested it.** On 2.4 million later Duolingo answers, the app's rule had the largest prediction error of everything we compared (Brier score 0.125). Trained models reached 0.085, and always guessing the average gave 0.086. That is why the app now learns. Replaying 5,000 Duolingo learners through the app's own model cut the rule's error by 17% (0.121 to 0.100), though a constant average still scored better (0.084). The code, charts and limits are in [research/](research/README.md).
 
 ## More
 

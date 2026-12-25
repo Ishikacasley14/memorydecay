@@ -7,7 +7,10 @@ export function percent(p) {
   if (p > 0 && p < 0.01) return '<1%';
   return `${Math.round(p * 100)}%`;
 }
-export const days = (n) => `${Number(n.toFixed(n < 10 ? 2 : 0))} ${n === 1 ? 'day' : 'days'}`;
+export const days = (n) => {
+  const shown = Number(n.toFixed(n < 1 ? 2 : n < 10 ? 1 : 0));
+  return `${shown} ${shown === 1 ? 'day' : 'days'}`;
+};
 
 const short = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
 const full = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });

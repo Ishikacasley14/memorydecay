@@ -128,12 +128,18 @@ export function repairState(raw, nowMs) {
   }));
   // A damaged source link should not cost the learner the whole concept.
   const sourceOf = (c) => { try { return cleanSource(c.source); } catch { return null; } };
+  // Data saved before the app had a model doesn't say where a concept started.
+  // The half-life before its first answer does.
+  const firstHalfLife = (c) => (Array.isArray(raw.attempts) ? raw.attempts : [])
+    .filter((a) => isObject(a) && a.conceptId === c.id && isTime(a.at) && a.halfLifeBefore > 0)
+    .sort((a, b) => a.at - b.at)[0]?.halfLifeBefore ?? c.halfLifeDays;
   const conceptIds = collect('concepts', (c) => (!subjectIds.has(c.subjectId) ? null : {
     id: c.id,
     subjectId: c.subjectId,
     name: cleanText(c.name, 'name', { max: LIMITS.name }),
     note: cleanText(c.note, 'note', { max: LIMITS.note, required: false }),
     halfLifeDays: clampHalfLife(c.halfLifeDays),
+    startHalfLifeDays: clampHalfLife(c.startHalfLifeDays ?? firstHalfLife(c)),
     lastReviewedAt: time(c.lastReviewedAt, nowMs),
     createdAt: time(c.createdAt, nowMs),
     ...(isId(c.catalogId) && c.catalogId.length <= LIMITS.id && { catalogId: c.catalogId }),

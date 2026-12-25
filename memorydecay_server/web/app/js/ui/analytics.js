@@ -4,11 +4,48 @@ import { percent, days, shortDate, dateTime, fromNow, fullDate } from './format.
 import { rankConcepts } from '../core/scheduler.js';
 import { accuracy, attemptsFor, curveSegments, recallOnSegments, forecast } from '../core/analytics.js';
 import { recallProbability, dueAt } from '../core/memory.js';
-import { DAY_MS, MODEL } from '../core/config.js';
+import { learn, scorecard } from '../core/model.js';
+import { DAY_MS, MODEL, LEARNING } from '../core/config.js';
 import { resultLabel } from './quiz.js';
 
+const MIN_SCORED = 10; // fewer answers than this say nothing about accuracy
 let forward = 14;
 const LINE = `${MODEL.dueThreshold * 100}%`;
+
+const times = (weight) => `\u00d7${(2 ** weight).toFixed(2)}`;
+
+/** What the model has learned from this person, and whether that helps. */
+function modelSection(state) {
+  const count = state.attempts.length;
+  const { weights } = learn(state);
+  const start = state.settings.initialHalfLifeDays;
+  const rows = [
+    ['Half-life of a new concept', (w) => days(start * 2 ** w[0])],
+    ['Each correct answer multiplies it by', (w) => times(w[1])],
+    ['Each miss multiplies it by', (w) => times(w[2])],
+  ];
+  const score = count >= MIN_SCORED ? scorecard(state) : null;
+  return h('section', { class: 'learned' },
+    h('h2', null, 'What the model has learned about you'),
+    h('p', null, count
+      ? `Trained in this browser on ${count} answer${count === 1 ? '' : 's'}. It trains again after each one.`
+      : 'Nothing yet. It starts with a simple rule and trains in this browser after each answer.'),
+    h('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': 'Learned values' }, h('table', null,
+      h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Learned value'), h('th', { scope: 'col' }, 'At the start'), h('th', { scope: 'col' }, 'Now'))),
+      h('tbody', null, rows.map(([name, show]) => h('tr', null, h('th', { scope: 'row' }, name),
+        h('td', { class: 'num' }, show(LEARNING.startWeights)), h('td', { class: 'num' }, show(weights))))))),
+    h('p', { class: 'footnote' }, 'The first value moves from the first answer. The other two start to move once you have answered the same concept more than once.'),
+    h('h3', null, 'Is it predicting well?'),
+    score
+      ? [
+        h('p', null, `Each of your last ${score.count} answers was predicted from earlier answers only. Lower error is better.`),
+        h('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': 'Prediction error' }, h('table', null,
+          h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Prediction'), h('th', { scope: 'col' }, 'Error (Brier score)'))),
+          h('tbody', null, [['This model', score.model], ['Double-or-halve rule, no learning', score.rule], ['Your average so far', score.average]].map(([name, value]) =>
+            h('tr', null, h('th', { scope: 'row' }, name), h('td', { class: 'num' }, value.toFixed(3))))))),
+      ]
+      : h('p', { class: 'empty' }, `A comparison with simpler methods appears after ${MIN_SCORED} answers. You have ${count}.`));
+}
 
 export function analyticsView(store, conceptId, redraw) {
   const { state } = store;
@@ -79,6 +116,7 @@ export function analyticsView(store, conceptId, redraw) {
           h('p', { class: 'footnote' }, 'Recall after a review is 100% by definition: the model assumes the idea is fresh once you have answered it or read the explanation.'),
         ]
         : h('p', { class: 'empty' }, 'No answers yet for this concept. Take a quiz and each review will be recorded here.')),
+    modelSection(state),
     h('section', null,
       h('h2', null, 'Quiz accuracy'),
       overall === null

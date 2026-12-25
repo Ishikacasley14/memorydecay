@@ -1,0 +1,59 @@
+{
+  "learners": 5000,
+  "spread": [
+    1,
+    0.5,
+    0.5
+  ],
+  "slip": 0.08,
+  "average": 0.9037,
+  "all": {
+    "answers": 1227789,
+    "rule": 0.1205,
+    "model": 0.0995,
+    "average": 0.084,
+    "own": 0.1042
+  },
+  "gain_over_rule_95": [
+    0.0195,
+    0.0226
+  ],
+  "share_of_learners_better_than_rule": 0.777,
+  "by_earlier_records": {
+    "first session": {
+      "answers": 152676,
+      "rule": 0.1605,
+      "model": 0.1629,
+      "average": 0.0915,
+      "own": 0.25
+    },
+    "1 to 19": {
+      "answers": 145508,
+      "rule": 0.1348,
+      "model": 0.1085,
+      "average": 0.0867,
+      "own": 0.0944
+    },
+    "20 to 49": {
+      "answers": 231603,
+      "rule": 0.1195,
+      "model": 0.0928,
+      "average": 0.0837,
+      "own": 0.0846
+    },
+    "50 to 149": {
+      "answers": 370709,
+      "rule": 0.1121,
+      "model": 0.0873,
+      "average": 0.082,
+      "own": 0.0813
+    },
+    "150 or more": {
+      "answers": 327293,
+      "rule": 0.1055,
+      "model": 0.0846,
+      "average": 0.0818,
+      "own": 0.0803
+    }
+  }
+}

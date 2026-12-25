@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  recallProbability, recallAt, clampHalfLife, nextHalfLife, applyReview,
+  recallProbability, recallAt, clampHalfLife,
   daysUntilThreshold, dueAt, statusFor, isDue, elapsedDays,
 } from '../../memorydecay_server/web/app/js/core/memory.js';
 import { MODEL, DAY_MS } from '../../memorydecay_server/web/app/js/core/config.js';
@@ -30,40 +30,6 @@ test('recall strictly declines as time passes and stays in (0, 1]', () => {
 
 test('a longer half-life means higher recall at the same moment', () => {
   assert.ok(recallProbability(3, 8) > recallProbability(3, 4));
-});
-
-test('h = 4: correct review gives 8, missed review gives 2', () => {
-  assert.equal(MODEL.initialHalfLifeDays, 4);
-  assert.equal(applyReview(concept(), true, T0).halfLifeDays, 8);
-  assert.equal(applyReview(concept(), false, T0).halfLifeDays, 2);
-});
-
-test('two days after those reviews: about 84% versus exactly 50%', () => {
-  const reviewTime = T0 + 3 * DAY_MS;
-  const later = reviewTime + 2 * DAY_MS;
-  const right = applyReview(concept(), true, reviewTime);
-  const wrong = applyReview(concept(), false, reviewTime);
-  near(recallAt(right, later), 0.8409, 1e-4);
-  near(recallAt(wrong, later), 0.5);
-});
-
-test('both outcomes restart the review clock, and the input is not mutated', () => {
-  const before = concept();
-  const now = T0 + 5 * DAY_MS;
-  for (const outcome of [true, false]) {
-    const after = applyReview(before, outcome, now);
-    assert.equal(after.lastReviewedAt, now);
-    assert.equal(recallAt(after, now), 1);
-  }
-  assert.deepEqual(before, concept());
-});
-
-test('half-life never leaves its allowed range', () => {
-  let h = 4;
-  for (let i = 0; i < 50; i++) h = nextHalfLife(h, true);
-  assert.equal(h, MODEL.maxHalfLifeDays);
-  for (let i = 0; i < 50; i++) h = nextHalfLife(h, false);
-  assert.equal(h, MODEL.minHalfLifeDays);
 });
 
 test('clampHalfLife repairs garbage', () => {

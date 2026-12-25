@@ -10,18 +10,17 @@ from scipy.optimize import check_grad
 
 import compare
 
-APP = pathlib.Path(__file__).parents[1] / "memorydecay_server/web/app/js/core/memory.js"
+APP = pathlib.Path(__file__).parents[1] / "memorydecay_server/web/app/js/core"
 
 # 1. The Python rule gives the same recall as the app's own code. The data holds
-#    only totals, so the order is unknown; here every correct answer comes first.
+#    only totals, and so does the model that the app starts from.
 cases = pd.DataFrame([(t, r, w) for t in (0.01, 1, 3, 40) for r in range(6) for w in range(4)], columns=["days", "right", "wrong"])
 script = f"""
-import {{ applyReview, recallProbability }} from {json.dumps(APP.as_uri())};
-const out = {cases.to_numpy().tolist()}.map(([t, r, w]) => {{
-  let c = {{ halfLifeDays: 4, lastReviewedAt: 1 }};
-  for (let i = 0; i < r + w; i++) c = applyReview(c, i < r, 1);
-  return recallProbability(t, c.halfLifeDays);
-}});
+import {{ recallProbability }} from {json.dumps((APP / "memory.js").as_uri())};
+import {{ modelHalfLife }} from {json.dumps((APP / "model.js").as_uri())};
+import {{ LEARNING }} from {json.dumps((APP / "config.js").as_uri())};
+const out = {cases.to_numpy().tolist()}.map(([days, right, wrong]) =>
+  recallProbability(days, modelHalfLife(LEARNING.startWeights, {{ start: 4, right, wrong }})));
 console.log(JSON.stringify(out));"""
 app = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True).stdout)
 ours = compare.curve(cases, compare.halflife(cases, 4, 2, 0.5, 0.5, 365))

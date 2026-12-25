@@ -2,7 +2,8 @@
 // study state and a time, and return new values.
 
 import { MODEL, DAY_MS } from './config.js';
-import { recallAt, elapsedDays, statusFor, isDue, dueAt, applyReview } from './memory.js';
+import { recallAt, elapsedDays, statusFor, isDue, dueAt } from './memory.js';
+import { learn } from './model.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -131,8 +132,10 @@ export function buildQuiz(state, nowMs, {
 export function compareOutcomes(state, conceptId, nowMs, days) {
   const later = nowMs + days * DAY_MS;
   const outcome = (wasCorrect) => {
-    const concepts = state.concepts.map((c) =>
-      (c.id === conceptId ? applyReview(c, wasCorrect, nowMs) : c));
+    const { lastReviewedAt } = state.concepts.find((c) => c.id === conceptId);
+    const answer = { conceptId, at: nowMs, lastReviewedBefore: lastReviewedAt, correct: wasCorrect };
+    const concepts = learn({ ...state, attempts: [...state.attempts, answer] }).concepts
+      .map((c) => (c.id === conceptId ? { ...c, lastReviewedAt: nowMs } : c));
     const ranked = rankConcepts({ ...state, concepts }, later);
     const position = ranked.findIndex((entry) => entry.concept.id === conceptId);
     return { ...ranked[position], rank: position + 1, total: ranked.length };

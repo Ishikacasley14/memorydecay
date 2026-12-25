@@ -69,6 +69,6 @@ export function dashboardView(store) {
     stable.length > 0 && h('section', null,
       h('h2', null, 'Holding steady'),
       h('ol', { class: 'entries' }, stable.map((e, i) => entryRow(e, due.length + i, ctx)))),
-    h('p', { class: 'footnote' }, 'Percentages are estimates from a simple forgetting-curve formula, not measurements of your memory. ',
+    h('p', { class: 'footnote' }, 'Percentages are estimates from a small model that learns from your answers, not measurements of your memory. ',
       h('a', { href: '#/analytics' }, 'See the curves')));
 }

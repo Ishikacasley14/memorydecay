@@ -43,14 +43,15 @@ test('an answer stores an attempt, updates memory and survives a reload', () => 
   const wrong = answer(store, 'generators-1', false);
   assert.equal(right.correct, true);
   assert.equal(right.halfLifeBefore, 4);
-  assert.equal(right.halfLifeAfter, 8);
+  assert.ok(Math.abs(right.halfLifeAfter - 11.37) < 0.01);
   assert.ok(Math.abs(right.recallBefore - 2 ** (-6 / 4)) < 1e-12);
-  assert.equal(wrong.halfLifeAfter, 2);
+  assert.ok(wrong.halfLifeAfter < wrong.halfLifeBefore);
+  assert.ok(wrong.halfLifeBefore > 4, 'the right answer before it also raised this concept');
 
   const again = open(area).store; // same as refreshing the page
   assert.deepEqual(again.state, store.state);
   assert.equal(again.state.attempts.length, 2);
-  assert.equal(concept(again, 'p-values').halfLifeDays, 8);
+  assert.ok(concept(again, 'p-values').halfLifeDays < right.halfLifeAfter, 'the later miss lowered this concept too');
   assert.equal(recallAt(concept(again, 'generators'), NOW), 1);
 });
 
@@ -107,10 +108,28 @@ test('damaged records are skipped one by one; bad half-lives are repaired', () =
   s.attempts.push({ id: 'broken' });
   const { store } = open(fakeArea({ [KEYS.real]: JSON.stringify(s) }));
   assert.equal(store.state.concepts.length, 11);
-  assert.equal(store.state.concepts[0].halfLifeDays, 0.5);
+  assert.equal(store.state.concepts[0].halfLifeDays, 16); // rebuilt from where it started
   assert.equal(store.state.concepts[1].halfLifeDays, 4);
   assert.match(store.notice, /5 damaged records/); // concept + its 2 cards + card + attempt
   for (const c of store.state.concepts) assert.ok(Number.isFinite(recallAt(c, NOW)));
+});
+
+test('data saved by the version without a model still loads, and the model learns from it', () => {
+  const s = sampleState(NOW);
+  s.concepts.forEach((c) => { delete c.startHalfLifeDays; });
+  const c = s.concepts.find((x) => x.id === 'p-values');
+  const at = NOW - DAY_MS;
+  s.attempts.push({
+    id: 'old', sessionId: 's', conceptId: c.id, cardId: 'p-values-1', at, selectedIndex: 0, correct: true,
+    recallBefore: 0.42, halfLifeBefore: 4, halfLifeAfter: 8, lastReviewedBefore: c.lastReviewedAt,
+  });
+  Object.assign(c, { halfLifeDays: 8, lastReviewedAt: at });
+  const { store } = open(fakeArea({ [KEYS.real]: JSON.stringify(s) }));
+  assert.equal(store.notice, null);
+  assert.equal(concept(store, 'p-values').startHalfLifeDays, 4);
+  assert.ok(concept(store, 'p-values').halfLifeDays > 8);
+  assert.equal(concept(store, 'p-values').lastReviewedAt, at);
+  assert.equal(store.state.attempts.length, 1);
 });
 
 test('blocked storage still gives a working session and a warning', () => {

@@ -3,7 +3,8 @@
 
 import { DAY_MS } from '../core/config.js';
 import { createClock } from '../core/clock.js';
-import { recallAt, applyReview } from '../core/memory.js';
+import { recallAt } from '../core/memory.js';
+import { learn } from '../core/model.js';
 import {
   emptyState, newId, cleanText, cleanCard, cleanHalfLife, cleanSource, LIMITS, ValidationError,
 } from './schema.js';
@@ -27,7 +28,7 @@ export function createStore({ area, source = Date.now } = {}) {
 
   function load() {
     const result = storage.load(key(), () => sampleState(source()), source());
-    state = result.state;
+    state = { ...result.state, concepts: learn(result.state).concepts };
     if (result.notice) notice = result.notice;
     if (result.fresh || result.notice) save();
   }
@@ -39,6 +40,8 @@ export function createStore({ area, source = Date.now } = {}) {
   const emit = () => listeners.forEach((fn) => fn());
   function commit(patch) {
     state = { ...state, ...patch };
+    // Other concepts can change too, so train again whenever the study data does.
+    if (patch.concepts || patch.attempts) state.concepts = learn(state).concepts;
     save();
     emit();
   }
@@ -105,7 +108,8 @@ export function createStore({ area, source = Date.now } = {}) {
         subjectId,
         name: clean,
         note: cleanText(note, 'note', { max: LIMITS.note, required: false, label: 'Note' }),
-        halfLifeDays: state.settings.initialHalfLifeDays,
+        halfLifeDays: state.settings.initialHalfLifeDays, // replaced by the model on saving
+        startHalfLifeDays: state.settings.initialHalfLifeDays,
         lastReviewedAt: now - days * DAY_MS,
         createdAt: now,
       };
@@ -149,7 +153,8 @@ export function createStore({ area, source = Date.now } = {}) {
         subjectId: subject.id,
         name: cleanText(name, 'name', { max: LIMITS.name, label: 'Concept name' }),
         note: cleanText(note, 'note', { max: LIMITS.note, required: false, label: 'Note' }),
-        halfLifeDays: state.settings.initialHalfLifeDays,
+        halfLifeDays: state.settings.initialHalfLifeDays, // replaced by the model on saving
+        startHalfLifeDays: state.settings.initialHalfLifeDays,
         lastReviewedAt: now,
         createdAt: now,
         catalogId: cleanText(catalogId, 'id', { max: LIMITS.id }),
@@ -198,7 +203,6 @@ export function createStore({ area, source = Date.now } = {}) {
       // Never record a review as earlier than the previous one.
       const now = Math.max(clock.now(), concept.lastReviewedAt);
       const correct = selectedIndex === card.correctIndex;
-      const updated = applyReview(concept, correct, now);
       const attempt = {
         id: newId(),
         sessionId,
@@ -209,12 +213,16 @@ export function createStore({ area, source = Date.now } = {}) {
         correct,
         recallBefore: recallAt(concept, now),
         halfLifeBefore: concept.halfLifeDays,
-        halfLifeAfter: updated.halfLifeDays,
         lastReviewedBefore: concept.lastReviewedAt,
       };
+      // Train on this answer too, then note where it left the concept. The clock
+      // restarts after a miss as well: the learner has just read the explanation.
+      const attempts = [...state.attempts, attempt];
+      const { concepts } = learn({ ...state, attempts });
+      attempt.halfLifeAfter = concepts.find((c) => c.id === concept.id).halfLifeDays;
       commit({
-        concepts: state.concepts.map((c) => (c.id === concept.id ? updated : c)),
-        attempts: [...state.attempts, attempt],
+        concepts: concepts.map((c) => (c.id === concept.id ? { ...c, lastReviewedAt: now } : c)),
+        attempts,
       });
       return attempt;
     },

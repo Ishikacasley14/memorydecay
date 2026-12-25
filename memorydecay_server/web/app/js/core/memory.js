@@ -55,27 +55,6 @@ export function dueAt(concept, threshold = MODEL.dueThreshold) {
   return concept.lastReviewedAt + daysUntilThreshold(concept.halfLifeDays, threshold) * DAY_MS;
 }
 
-export function nextHalfLife(halfLifeDays, wasCorrect, model = MODEL) {
-  const factor = wasCorrect ? model.correctFactor : model.incorrectFactor;
-  return clampHalfLife(clampHalfLife(halfLifeDays, model) * factor, model);
-}
-
-/**
- * Apply one quiz answer and return a NEW concept (the input is not changed).
- *
- * The review clock restarts after BOTH outcomes. After a correct answer the
- * learner has just retrieved the idea; after a wrong one they have just read
- * the explanation. Either way the concept is fresh, so R returns to 1. The
- * difference between the two is how quickly it fades from here.
- */
-export function applyReview(concept, wasCorrect, nowMs, model = MODEL) {
-  return {
-    ...concept,
-    halfLifeDays: nextHalfLife(concept.halfLifeDays, wasCorrect, model),
-    lastReviewedAt: nowMs,
-  };
-}
-
 /** 'urgent' and 'attention' are both due for review; 'stable' is not. */
 export function statusFor(recall, model = MODEL) {
   if (recall < model.urgentThreshold) return 'urgent';

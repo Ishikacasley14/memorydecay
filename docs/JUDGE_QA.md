@@ -1,34 +1,43 @@
 # Questions judges may ask
 
 **Is this machine learning?**
-The app isn't, not yet. It's a published forgetting-curve formula with fixed update rules. I chose that because a new user has no data to train on. The app records what a model would need: the time, the result, and the recall and half-life before each answer.
+Yes, a small model. It's half-life regression with three weights: a general shift for this learner, the effect of a correct answer, and the effect of a miss. It trains in the browser on the learner's own answers, and again after each one. I wrote the training in plain JavaScript, in `core/model.js`.
+
+**What does it do for a new user with no data?**
+It starts as the double-or-halve rule, because the starting weights are 0, +1 and −1 on a log2 scale. Adding 1 to log2 of the half-life is the same as doubling it. A penalty keeps the weights near that start until there is enough evidence to move them. In statistics that is a prior, and the result is a MAP estimate.
+
+**What happens when I answer one question?**
+In the demo, p-values starts at 4 days. After a correct answer it goes to 11 days, more than double, because remembering it after 6 days was surprising. After a miss it goes to 1.6 days. Other concepts move a little too, because the model has learned something about the person.
 
 **Where does the formula come from?**
 Exponential forgetting goes back to Ebbinghaus in 1885. The half-life version, `2^(-t/h)`, is the one Duolingo's researchers used in half-life regression (Settles and Meeder, 2016).
 
-**Why 2 and 0.5?**
-They're heuristics. The Duolingo paper shows that they match the classic Leitner flashcard system. They're symmetric and easy to explain, and the app keeps them in one file so they can be changed.
+**Why start from 2 and 0.5?**
+The Duolingo paper shows that they match the classic Leitner flashcard system. They're only the start now. The model changes them.
 
 **How accurate is it?**
-Not very, as a prediction, and I tested that. On 2.4 million later answers from Duolingo learners, my rule had a Brier score of 0.125, where lower is better. Trained models got 0.085. Even always guessing the average got 0.086. So I present the output as a priority order, not as exact chances. I haven't measured it on this app's own users.
+I replayed 5,000 real Duolingo learners through the app's own model file, always predicting the next answers from earlier ones. The Brier score, where lower is better, went from 0.121 with the fixed rule to 0.100 with the model, so the error fell by about 17%. It was better than the rule for 78% of the learners. I haven't measured it on this app's own users.
 
-**So a trained model fixes it?**
-Partly. Training cut the error by about a third, but most of that came from getting the overall level right. The best model was only 1.6% better than the average. With three simple facts per answer, single answers are hard to predict.
+**Is it better than a simple average?**
+Not on that data, and I say so. Always guessing Duolingo's overall average of 90% scores 0.084. It can't be used here, though: it gives every topic the same number, so it can't say what to revise first, and a new app doesn't know its own average.
 
-**Why keep the rule, then?**
-A new user has no history to train on, and the rule is easy to explain. It still ranks a little better than chance. The Duolingo numbers come from language exercises, so copying them into this app wouldn't be justified. The app stores the attempts that a model of our own would need.
+**How many answers does it need?**
+In the first session it is no better than the rule. In the Duolingo test, the gain showed within the first 20 practice records and grew with more answers.
 
-**What did you learn from the comparison?**
-The curve starts too high. It says 100% right after a review, but learners were right about 92% of the time even within an hour. Letting the curve start lower is the first change I'd try.
+**Why not copy a model trained on Duolingo into the app?**
+Those are words in short exercises, where 90% of answers are right. Copied in, nothing would ever be due. So I used Duolingo's data to test the method and to choose its settings, and the app learns the weights from its own learner.
+
+**Why not deep learning?**
+One student gives tens of answers, not millions. Three weights can be learned from that and explained on one screen. In my larger comparison, boosted trees trained on 11.6 million records were only 1.6% better than the average.
 
 **How did you measure it?**
-Brier score on later answers that the models hadn't seen, so the future never leaks into training. I compared the rule with simple baselines as well as trained models. The code is in the `research` folder.
+Brier score on later answers that the models hadn't seen, so the future never leaks into training. I compared the model with the old rule and with simple averages. The learners used for the final test were not used to choose any setting. The code is in the `research` folder.
 
 **Why does recall go back to 100% after a wrong answer?**
-Because the student has just read the explanation. The clock restarts after both results. The difference is speed: after a miss, the half-life is halved, so the concept comes back sooner.
+Because the student has just read the explanation. The clock restarts after both results. The difference is speed: after a miss, the half-life gets shorter, so the concept comes back sooner.
 
 **Couldn't someone answer again and again to raise their score?**
-Partly. A quiz asks each concept only once, but several quizzes in one day would keep doubling the half-life. A better rule would give less credit for a review made too early. That's on the roadmap.
+Partly. A quiz asks each concept only once, and the model's weights learn almost nothing from an answer given minutes after a review. But each correct answer still adds one step to that concept's half-life. A better model would give less credit for a review made too early. That's on the roadmap.
 
 **What about lucky guesses?**
 With four choices, a guess is right about a quarter of the time, and the app counts it as recall. Confidence ratings or typed answers would help.
@@ -73,4 +82,4 @@ A key inside a web page can be stolen, and calls cost money. This version is fre
 Several answers within a minute say little about long-term memory. The others are practice.
 
 **Did you use AI to build it?**
-Yes, I built it with Claude as a coding assistant. *(Then explain one part in your own words. The update rule in `memory.js` is a good choice: it's about ten lines.)*
+Yes, I built it with Claude as a coding assistant. *(Then explain one part in your own words. `modelHalfLife` and `chanceCorrect` in `model.js` are a good choice: they're the whole prediction in a few lines.)*

@@ -61,8 +61,8 @@ const tests = {
     let feedback = await page.locator('.feedback').innerText();
     assert.match(feedback, /Correct/);
     assert.ok(feedback.includes(card.explanation));
-    assert.match(feedback, /4 days → 8 days/);
-    assert.match(feedback, /84%/);
+    assert.match(feedback, /4 days → 11 days/);
+    assert.match(feedback, /89%/);
     await page.getByRole('button', { name: 'See summary' }).click();
     assert.match(await page.locator('h1').innerText(), /1 of 1 correct/);
 
@@ -71,8 +71,8 @@ const tests = {
     feedback = await page.locator('.feedback').innerText();
     assert.match(feedback, /Not quite/);
     assert.ok(feedback.includes(missed.options[missed.correctIndex]));
-    assert.match(feedback, /4 days → 2 days/);
-    assert.match(feedback, /50%/);
+    assert.match(feedback, /5\.7 days → 2\.3 days/); // the first answer had already raised this one
+    assert.match(feedback, /55%/);
 
     const before = await read(page);
     await page.reload();
@@ -81,6 +81,9 @@ const tests = {
     await go(page, '#/analytics/p-values');
     assert.match(await page.locator('main').innerText(), /1 of 1 correct for this concept/);
     assert.match(await page.locator('main').innerText(), /1 of 2 answers correct overall \(50%\)/);
+    const learned = await page.locator('.learned').innerText();
+    assert.match(learned, /Trained in this browser on 2 answers/);
+    assert.match(learned, /appears after 10 answers\. You have 2/);
   },
 
   async 'a full adaptive quiz asks the weakest concepts in order'(page) {
@@ -143,7 +146,7 @@ const tests = {
     await page.reload();
     await quizOne(page, 'Bayes theorem');
     await answer(page, true);
-    assert.match(await page.locator('.feedback').innerText(), /4 days → 8 days/);
+    assert.match(await page.locator('.feedback').innerText(), /4 days → 10 days/);
 
     await go(page, '#/library');
     const bayes = page.locator('.concept', { hasText: 'Bayes theorem' });
@@ -162,6 +165,23 @@ const tests = {
     await page.getByRole('button', { name: 'Delete subject Stats' }).click();
     await dialog.getByRole('button', { name: 'Delete subject' }).click();
     assert.equal(JSON.parse(await read(page)).subjects.length, 2);
+  },
+
+  async 'after ten answers the model shows its learned values and its score'(page) {
+    await go(page, '#/quiz');
+    await page.getByText('All concepts', { exact: true }).click();
+    await page.getByText('10', { exact: true }).click();
+    await page.getByRole('button', { name: 'Start with 10 questions' }).click();
+    for (let i = 0; i < 10; i++) {
+      await answer(page, i % 4 !== 3);
+      await page.getByRole('button', { name: i < 9 ? 'Next question' : 'See summary' }).click();
+    }
+    await go(page, '#/analytics');
+    const learned = page.locator('.learned');
+    assert.match(await learned.innerText(), /Trained in this browser on 10 answers/);
+    const scores = await learned.locator('table').last().locator('td').allInnerTexts();
+    assert.equal(scores.length, 3);
+    for (const x of scores) assert.ok(Number(x) >= 0 && Number(x) <= 1, x);
   },
 
   async 'the starting half-life is configurable and validated'(page) {
@@ -185,15 +205,15 @@ const tests = {
     assert.equal(await page.locator('.entry').count(), 12);
   },
 
-  async 'demo mode: 84% versus 50%, time travel, reset, and real data untouched'(page) {
+  async 'demo mode: 89% versus 42%, time travel, reset, and real data untouched'(page) {
     await quizOne(page, 'P-values');
     await answer(page, true);
     const real = await read(page);
 
     await page.getByRole('button', { name: 'Try demo mode' }).click();
     await page.locator('.demo-bar').waitFor();
-    assert.match(await page.locator('.outcome.series-a').innerText(), /84%[\s\S]*8 days/);
-    assert.match(await page.locator('.outcome.series-b').innerText(), /50%[\s\S]*2 days/);
+    assert.match(await page.locator('.outcome.series-a').innerText(), /89%[\s\S]*11 days/);
+    assert.match(await page.locator('.outcome.series-b').innerText(), /42%[\s\S]*1\.6 days/);
     const rank = async (cls) => Number((await page.locator(`.outcome.${cls}`).innerText()).match(/priority (\d+)/i)[1]);
     assert.ok(await rank('series-b') < await rank('series-a'), 'a missed concept ranks higher');
 
@@ -206,8 +226,8 @@ const tests = {
     await page.getByRole('button', { name: 'Advance 2 days' }).click();
     assert.match(await page.locator('.demo-bar').innerText(), /Simulated date: .*2 days ahead/);
     const row = (name) => page.locator('.entry', { hasText: name }).first();
-    assert.match(await row('P-values').innerText(), /50%/);
-    assert.match(await row('Generators and yield').innerText(), /84%/);
+    assert.match(await row('P-values').innerText(), /half-life of [\d.]+ days\. You missed it/);
+    assert.match(await row('Generators and yield').innerText(), /You got it right/);
     const position = async (name) => Number(await row(name).locator('.entry-rank').innerText());
     assert.ok(await position('P-values') < await position('Generators and yield'));
 
@@ -225,7 +245,7 @@ const tests = {
     await page.getByRole('button', { name: 'Exit demo' }).click();
     assert.equal(await page.locator('.demo-bar').count(), 0);
     assert.equal(await read(page), real, 'real data is unchanged after the demo');
-    assert.match(await page.locator('h1').innerText(), /5 of 12/);
+    assert.match(await page.locator('h1').innerText(), /3 of 12/); // one good answer raised the others
   },
 
   async 'guided tour: both outcomes, start to finish, real data untouched'(page) {
@@ -241,7 +261,7 @@ const tests = {
       assert.match(await tour.innerText(), /Step 1 of 6[\s\S]*6 of 12/);
       await inView('.overview');
       await next('Next');
-      assert.match(await tour.innerText(), /84% two days later[\s\S]*50%/);
+      assert.match(await tour.innerText(), /89% two days later[\s\S]*42%/);
       await next('Ask me the question');
       await page.locator('.answers.tour-target').waitFor();
       if (!correct) { // wandering off must not strand the learner
@@ -249,10 +269,10 @@ const tests = {
         await next('Back to the question');
       }
       await answer(page, correct, 'memorydecay.demo.v1');
-      assert.match(await tour.innerText(), correct ? /doubled: 4 days to 8 days/ : /halved: 4 days to 2 days/);
+      assert.match(await tour.innerText(), correct ? /went up: 4 days to 11 days/ : /went down: 4 days to 1\.6 days/);
       await next('Skip ahead 2 days');
       await inView('.entry');
-      assert.match(await tour.innerText(), correct ? /84%, still above/ : /50% and back in today/);
+      assert.match(await tour.innerText(), correct ? /89%, still above/ : /42% and back in today/);
       await next('Show me the curve');
       await inView('.curve');
       assert.match(await tour.innerText(), correct ? /more slowly/ : /faster/);

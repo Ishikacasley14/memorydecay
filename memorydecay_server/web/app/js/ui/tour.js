@@ -50,7 +50,7 @@ const STEPS = [
     title: 'The estimate just changed',
     text: (store) => {
       const a = lastAnswer(store);
-      return `You ${a.correct ? 'got it right, so the half-life doubled' : 'missed it, so the half-life was halved'}: ${days(a.halfLifeBefore)} to ${days(a.halfLifeAfter)}. Now let two days go by.`;
+      return `You ${a.correct ? 'got it right, so the half-life went up' : 'missed it, so the half-life went down'}: ${days(a.halfLifeBefore)} to ${days(a.halfLifeAfter)}. The model learned from it, so other concepts moved a little too. Now let two days go by.`;
     },
     next: 'Skip ahead 2 days',
     onNext: (store) => { resetQuiz(); store.advanceDemo(2); location.hash = '#/dashboard'; },
@@ -68,7 +68,7 @@ const STEPS = [
   {
     target: '.curve',
     title: 'The whole story in one line',
-    text: (store) => `Recall fades, your answer resets it, then it fades ${lastAnswer(store).correct ? 'more slowly' : 'faster'}. This is a simple, explainable rule, not a measurement of your memory.`,
+    text: (store) => `Recall fades, your answer resets it, then it fades ${lastAnswer(store).correct ? 'more slowly' : 'faster'}. The model keeps learning from your answers. It gives an estimate, not a measurement of your memory.`,
     next: 'Finish',
   },
 ];

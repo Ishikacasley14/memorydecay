@@ -375,3 +375,6 @@ dialog .field, .choices { margin-bottom: 1.1rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .ruler-dot::before, .meter-fill, .bar span { forced-color-adjust: none; } }
+
+/* What the model has learned */
+.learned h3 { margin-top: 1.5rem; }

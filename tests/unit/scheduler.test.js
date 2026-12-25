@@ -20,10 +20,10 @@ test('after one right and one wrong answer, the missed concept ranks higher', ()
   const s = state();
   const pair = { ...s, concepts: s.concepts.filter((c) => ['p-values', 'gradient-descent'].includes(c.id)) };
   const { correct, missed } = compareOutcomes(pair, 'p-values', NOW, 2);
-  assert.equal(correct.concept.halfLifeDays, 8);
-  assert.equal(missed.concept.halfLifeDays, 2);
-  assert.ok(Math.abs(correct.recall - 0.8409) < 1e-4);
-  assert.ok(Math.abs(missed.recall - 0.5) < 1e-9);
+  assert.ok(Math.abs(correct.concept.halfLifeDays - 11.37) < 0.01); // the numbers in the demo script
+  assert.ok(Math.abs(missed.concept.halfLifeDays - 1.62) < 0.01);
+  assert.ok(Math.abs(correct.recall - 0.885) < 1e-3);
+  assert.ok(Math.abs(missed.recall - 0.425) < 1e-3);
   assert.equal(missed.rank, 1);
   assert.equal(correct.rank, 2);
 });

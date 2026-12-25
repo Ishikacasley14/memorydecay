@@ -135,8 +135,8 @@ function questionView(store) {
         h('div', null, h('dt', null, 'Half-life'), h('dd', null, `${days(attempt.halfLifeBefore)} \u2192 ${days(attempt.halfLifeAfter)}`)),
         h('div', null, h('dt', null, 'Recall in 2 days'), h('dd', null, percent(recallProbability(2, attempt.halfLifeAfter))))),
       h('p', { class: 'hint' }, attempt.correct
-        ? 'You retrieved it, so the model expects it to fade more slowly and moves the next review further away.'
-        : 'You have just read the answer, so it is fresh again. The model expects it to fade faster and brings the next review closer.')],
+        ? 'You retrieved it, so the model expects it to fade more slowly and moves the next review further away. It also adjusts your other concepts a little.'
+        : 'You have just read the answer, so it is fresh again. The model expects it to fade faster and brings the next review closer. It also adjusts your other concepts a little.')],
       h('button', {
         type: 'button', class: 'button primary', onclick: () => {
           if (last) { finish(store, true); return; }

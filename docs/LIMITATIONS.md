@@ -3,11 +3,13 @@
 ## Current limitations
 
 **The model**
-- The rules are heuristics and haven't been tested with learners of this app. On Duolingo's public data they predicted recall worse than always guessing the average ([research](../research/README.md)).
+- The model hasn't been tested with learners of this app. On Duolingo's public data it beat the fixed rule by 17%, but it was still worse than always guessing the overall average ([research](../research/README.md)).
+- It needs answers to learn from. In the first session it is no better than the fixed rule.
+- One answer moves the estimates of all concepts, so with very few answers the numbers can swing.
 - The curve starts at 100% straight after a review. In that data, learners were right only about 92% of the time even within an hour.
 - One exponential curve is a simplification. Published fits to a real forgetting curve do better with richer formulas (Murre and Dros, 2015).
-- Everyone starts from the same half-life, and all concepts are treated as equally difficult.
-- A correct answer always doubles the half-life, even minutes after the last review. Repeated quizzes on one day therefore overstate memory.
+- Everyone starts from the same half-life. The model learns about the learner, not about how difficult each concept is.
+- A correct answer lengthens the half-life even minutes after the last review. Repeated quizzes on one day therefore overstate memory.
 - A lucky guess counts as recall. Response time and confidence aren't used.
 - Concepts are independent: revising one never affects a related one.
 - "Days since you last studied it" is whatever the student types.
@@ -28,7 +30,7 @@
 ## Next steps, in order
 
 1. **Reward spacing.** Scale the half-life increase by how much had been forgotten, so that reviewing too early earns less.
-2. **Train a model on our own attempts.** A first comparison on Duolingo's data is done. It suggests two changes to try: learn the half-life numbers, and let the curve start below 100%. The Duolingo numbers aren't copied into the app, because language exercises are a different task.
-3. **Test it honestly.** Hold out later attempts, and compare Brier scores for the trained model, the current rule and a constant average. Ship the model only if it wins.
+2. **Learn from many learners.** With consent, use everyone's answers to choose better starting weights and to learn how difficult each concept is.
+3. **Test it honestly.** Hold out later attempts, and compare Brier scores for the model, the old rule and a constant average on this app's own answers.
 4. **Accounts and sync.** Add Serverpod endpoints and a database, with consent before any study data leaves the device.
 5. **Built-in question generation.** Call a language model from the server, so nobody has to copy and paste. That needs an API key and a spending limit. The source check and the review step stay.

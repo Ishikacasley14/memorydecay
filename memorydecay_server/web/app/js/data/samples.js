@@ -151,6 +151,7 @@ export function sampleState(nowMs) {
         name: c.name,
         note: c.note,
         halfLifeDays: c.halfLife,
+        startHalfLifeDays: c.halfLife,
         lastReviewedAt: nowMs - c.daysAgo * DAY_MS,
         createdAt: nowMs - c.daysAgo * DAY_MS,
       });
