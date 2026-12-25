@@ -21,3 +21,7 @@ pubspec_overrides.yaml
 # Node
 node_modules/
 tests/e2e/output/
+
+# Duolingo data for research/: downloaded, never committed
+research/data/
+__pycache__/

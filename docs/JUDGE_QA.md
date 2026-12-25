@@ -1,7 +1,7 @@
 # Questions judges may ask
 
 **Is this machine learning?**
-No, not yet. It's a published forgetting-curve formula with fixed update rules. I chose that because a new user has no data to train on. The app records what a model would need: the time, the result, and the recall and half-life before each answer.
+The app isn't, not yet. It's a published forgetting-curve formula with fixed update rules. I chose that because a new user has no data to train on. The app records what a model would need: the time, the result, and the recall and half-life before each answer.
 
 **Where does the formula come from?**
 Exponential forgetting goes back to Ebbinghaus in 1885. The half-life version, `2^(-t/h)`, is the one Duolingo's researchers used in half-life regression (Settles and Meeder, 2016).
@@ -10,10 +10,19 @@ Exponential forgetting goes back to Ebbinghaus in 1885. The half-life version, `
 They're heuristics. The Duolingo paper shows that they match the classic Leitner flashcard system. They're symmetric and easy to explain, and the app keeps them in one file so they can be changed.
 
 **How accurate is it?**
-I haven't measured it, so I can't give a number. In the Duolingo paper, a fixed rule like this predicted recall worse than guessing the average, and a trained model did better than both. That's why I present the output as a priority order, and why training is the next step.
+Not very, as a prediction, and I tested that. On 2.4 million later answers from Duolingo learners, my rule had a Brier score of 0.125, where lower is better. Trained models got 0.085. Even always guessing the average got 0.086. So I present the output as a priority order, not as exact chances. I haven't measured it on this app's own users.
 
-**What would you measure?**
-Brier score on answers the model hasn't seen, split by time so that the future never leaks into training. I'd compare it with two baselines: always predicting the average recall rate, and today's fixed rule.
+**So a trained model fixes it?**
+Partly. Training cut the error by about a third, but most of that came from getting the overall level right. The best model was only 1.6% better than the average. With three simple facts per answer, single answers are hard to predict.
+
+**Why keep the rule, then?**
+A new user has no history to train on, and the rule is easy to explain. It still ranks a little better than chance. The Duolingo numbers come from language exercises, so copying them into this app wouldn't be justified. The app stores the attempts that a model of our own would need.
+
+**What did you learn from the comparison?**
+The curve starts too high. It says 100% right after a review, but learners were right about 92% of the time even within an hour. Letting the curve start lower is the first change I'd try.
+
+**How did you measure it?**
+Brier score on later answers that the models hadn't seen, so the future never leaks into training. I compared the rule with simple baselines as well as trained models. The code is in the `research` folder.
 
 **Why does recall go back to 100% after a wrong answer?**
 Because the student has just read the explanation. The clock restarts after both results. The difference is speed: after a miss, the half-life is halved, so the concept comes back sooner.

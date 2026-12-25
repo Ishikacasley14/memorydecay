@@ -165,11 +165,14 @@ click → store checks it → core/ calculates → storage saves → screen redr
 
 **What they warn us about.** In their evaluation the fixed Leitner rule predicted recall *worse* (error 0.235) than always guessing the average (0.175), while the trained model did best (0.128). Murre and Dros found that a single exponential fits a real forgetting curve much worse than richer formulas. So treat our percentages as a sensible way to order revision, not as accurate probabilities.
 
+**We tested it.** On 2.4 million later Duolingo answers, the app's rule had the largest prediction error of everything we compared (Brier score 0.125). Trained models reached 0.085, and always guessing the average gave 0.086. The code, charts and limits are in [research/](research/README.md). It is separate from the app.
+
 ## More
 
 - [Deploy to Serverpod Cloud](docs/DEPLOY.md)
 - [90-second demo script](docs/DEMO_SCRIPT.md)
 - [Questions judges may ask](docs/JUDGE_QA.md)
 - [Limitations and roadmap](docs/LIMITATIONS.md)
+- [Trained model comparison](research/README.md)
 
 Fonts: IBM Plex Sans and STIX Two Text, both under the SIL Open Font License.
