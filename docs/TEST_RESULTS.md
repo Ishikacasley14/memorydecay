@@ -2,15 +2,18 @@
 
 ## Study sets
 
-Run on 25 December 2026 on Linux, with Node.js 22 and Chromium. Not published yet.
+Run on 25 December 2026 on Linux, with Node.js 22 and Chromium, and then on the live site.
 
 | Suite | Result |
 | --- | --- |
 | Unit tests | **66 of 66 passed** |
 | End-to-end, against the development server | **32 of 32 passed** (16 journeys, desktop and mobile, with stand-in answers for outside services) |
+| End-to-end, live site, Windows, Chrome, after publishing | **32 of 32 passed** |
 | Real Open Trivia DB, from the browser | All six categories returned 50 usable questions, one request each, about 5 seconds apart |
 
 In that real run Wikipedia refused the automated browser with its "too many requests" answer, so the app showed its "can't be reached" note and still built the set. The Wikipedia client itself is unchanged since the live checks below.
+
+After publishing, all 49 files on the live site matched the project. One real set for "recursion" took 2 seconds, with five trivia questions and three Wikipedia articles. None of the questions was about recursion, and the app said so.
 
 ## The new design
 
